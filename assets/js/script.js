@@ -516,12 +516,75 @@ function versionGreaterThan(versionA, versionB) {
   return false;
 }
 
+function detectMacArchFromWebGL() {
+  try {
+    var canvas = document.createElement('canvas');
+    var gl = canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    if (!gl) return 'unknown';
+
+    var renderer = '';
+    var debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+    if (debugInfo) {
+      renderer = String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || '');
+    }
+    if (!renderer) {
+      renderer = String(gl.getParameter(gl.RENDERER) || '');
+    }
+
+    var hasArmTextureExt = false;
+    var hasDesktopS3tc = false;
+    if (typeof gl.getSupportedExtensions === 'function') {
+      var exts = gl.getSupportedExtensions() || [];
+      hasArmTextureExt =
+        exts.indexOf('WEBGL_compressed_texture_astc') !== -1 ||
+        exts.indexOf('WEBGL_compressed_texture_etc') !== -1 ||
+        exts.indexOf('WEBGL_compressed_texture_etc1') !== -1 ||
+        exts.indexOf('WEBGL_compressed_texture_pvrtc') !== -1;
+      hasDesktopS3tc = exts.indexOf('WEBGL_compressed_texture_s3tc') !== -1;
+    } else if (typeof gl.getExtension === 'function') {
+      hasArmTextureExt = !!(
+        gl.getExtension('WEBGL_compressed_texture_astc') ||
+        gl.getExtension('WEBGL_compressed_texture_etc') ||
+        gl.getExtension('WEBGL_compressed_texture_etc1') ||
+        gl.getExtension('WEBGL_compressed_texture_pvrtc')
+      );
+      hasDesktopS3tc = !!gl.getExtension('WEBGL_compressed_texture_s3tc');
+    }
+
+    var loseCtx = gl.getExtension('WEBGL_lose_context');
+    if (loseCtx && typeof loseCtx.loseContext === 'function') {
+      loseCtx.loseContext();
+    }
+
+    if (/apple\s*m\d/i.test(renderer)) {
+      return 'arm';
+    }
+    if (/\b(intel|amd|ati|radeon|nvidia|geforce)\b/i.test(renderer)) {
+      return 'x86';
+    }
+    // Safari masks UNMASKED_RENDERER_WEBGL to generic "Apple GPU" on both Apple Silicon and modern Intel Macs.
+    // Apple Silicon GPUs natively expose ASTC/ETC/PVRTC extensions; Intel/AMD Macs expose desktop S3TC without them.
+    if (/apple\s+gpu/i.test(renderer)) {
+      if (hasArmTextureExt) return 'arm';
+      if (hasDesktopS3tc) return 'x86';
+      return 'unknown';
+    }
+    if (hasArmTextureExt) {
+      return 'arm';
+    }
+    return 'unknown';
+  } catch (e) {
+    return 'unknown';
+  }
+}
+
 function initOS() {
   let OSName = 'Unknown OS';
   var ua = navigator.userAgent;
   var platform = (navigator.platform || '').toLowerCase();
+  var macWebglArch = null;
 
-  if (/armv[67]l|aarch64/.test(platform)) {
+  if (ua.indexOf('Mac') === -1 && /armv[67]l|aarch64/.test(platform)) {
     OSName = /aarch64/.test(platform) ? 'Raspberry Pi 64' : 'Raspberry Pi';
   }
   if (ua.indexOf('Raspberry') !== -1 || ua.indexOf('Raspbian') !== -1) {
@@ -533,7 +596,13 @@ function initOS() {
   } else if (ua.indexOf('Win') !== -1) {
     OSName = 'Windows';
   } else if (ua.indexOf('Mac') !== -1 && ua.indexOf('iPhone') === -1 && ua.indexOf('iPad') === -1) {
-    OSName = 'MacOS Legacy';
+    if (/arm64|aarch64/i.test(ua) || /arm64|aarch64/i.test(platform)) {
+      macWebglArch = 'arm';
+      OSName = 'MacOS ARM';
+    } else {
+      macWebglArch = detectMacArchFromWebGL();
+      OSName = (macWebglArch === 'x86') ? 'MacOS Legacy' : 'MacOS ARM';
+    }
   } else if (ua.indexOf('iPod') !== -1 || ua.indexOf('iPad') !== -1 || ua.indexOf('iPhone') !== -1) {
     OSName = "iOS";
   } else if (ua.indexOf('Android') !== -1) {
@@ -566,11 +635,13 @@ function initOS() {
       var pv = String(hints.platformVersion || '0');
       if (plat === 'linux' && arch === 'arm') {
         applyDetectedOS('raspberry-pi');
-      } else if ((plat === 'mac' || plat === 'macos') && arch === 'arm') {
+      } else if ((plat === 'mac' || plat === 'macos') && /^arm/i.test(arch)) {
         applyDetectedOS('macos-arm');
-      } else if ((plat === 'mac' || plat === 'macos') && arch === 'x86') {
+      } else if ((plat === 'mac' || plat === 'macos') && /^x86/i.test(arch) && macWebglArch !== 'arm') {
         if (versionGreaterThan(pv, '30.0.0')) {
           applyDetectedOS('macos-intel');
+        } else {
+          applyDetectedOS('macos-legacy');
         }
       }
     }).catch(function () {});
