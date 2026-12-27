@@ -1,5 +1,6 @@
 ---
 title: Pricing
+description: "Compare Diode Collab plans for individuals, teams, businesses, and enterprises. Start free with E2EE chat, file sharing, and zero-trust remote access."
 layout: page
 class: header--dark
 permalink: /pricing/

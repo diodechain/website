@@ -1,5 +1,6 @@
 ---
 title: Diode CLI
+description: "Diode CLI gives developers zero-trust port forwarding, remote SSH, and private web tunneling across NATs and firewalls with no central server required."
 layout: page
 class: header--white
 permalink: /products/cli/

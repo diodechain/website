@@ -1,5 +1,6 @@
 ---
 title: Diode Collab&trade;
+description: "Diode Collab is a private, end-to-end encrypted team collaboration app combining messaging, file sharing, and VPN with no cloud servers or phone number."
 layout: page
 class: header--white
 permalink: /products/collab/

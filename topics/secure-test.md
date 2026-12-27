@@ -3,6 +3,8 @@ title: Secure Test
 layout: page
 class: header--dark
 permalink: /topics/secure-test/
+sitemap: false
+robots: "noindex, nofollow"
 redirect_from:
 
 ### Hero

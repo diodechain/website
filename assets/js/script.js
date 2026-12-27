@@ -94,15 +94,11 @@ function initPopup() {
   }
 
   function showPopup(target) {
+    if (!target) return false;
     target.classList.add('visible');
     setTimeout(function () {
       target.classList.add('open');
     }, 25);
-    setTimeout(function () {
-      if (isNavbar) {
-        document.body.classList.add('menu-open');
-      }
-    }, 300);
     return false;
   }
 

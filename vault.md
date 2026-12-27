@@ -1,5 +1,6 @@
 ---
 title: Diode Vault
+description: "Diode Vault delivers resilient, decentralized backup and physical security protection for your private keys, zones, and end-to-end encrypted team data."
 layout: page
 class: header--white
 permalink: /products/vault/

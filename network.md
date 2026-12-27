@@ -1,5 +1,6 @@
 ---
 title: Diode Network
+description: "Discover the decentralized Diode Network of permissionless TCP/UDP relays choreographed by encrypted blockchain-defined perimeters for P2P connectivity."
 layout: page
 class: header--white
 permalink: /products/network/

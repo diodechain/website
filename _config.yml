@@ -3,6 +3,7 @@ name: Diode
 title: Diode&#8482;
 description: Diode enables digital sovereignty in everyday interactions.
 url: https://diode.io
+lang: en
 
 
 # Theme Settings
@@ -187,6 +188,112 @@ defaults:
     path: "staging/**/*.*"
   values:
     sitemap: false
+- scope:
+    path: "docs/**/*.*"
+  values:
+    sitemap: false
+- scope:
+    path: "plans/**/*.*"
+  values:
+    sitemap: false
+- scope:
+    path: "topics/secure-test.md"
+  values:
+    sitemap: false
+    robots: "noindex, nofollow"
+- scope:
+    path: "thanks.md"
+  values:
+    sitemap: false
+    robots: "noindex, nofollow"
+- scope:
+    path: "deeplink.html"
+  values:
+    sitemap: false
+    robots: "noindex, nofollow"
+- scope:
+    path: "joinzone.html"
+  values:
+    sitemap: false
+    robots: "noindex, nofollow"
+- scope:
+    path: "engage.md"
+  values:
+    sitemap: false
+- scope:
+    path: "support.html"
+  values:
+    sitemap: false
+- scope:
+    path: "lp/collab_g.md"
+  values:
+    sitemap: false
+    robots: "noindex, nofollow"
+- scope:
+    path: "lp/collab_g1.md"
+  values:
+    sitemap: false
+    robots: "noindex, nofollow"
+- scope:
+    path: "lp/collab_g2.md"
+  values:
+    sitemap: false
+    robots: "noindex, nofollow"
+- scope:
+    path: "lp/collab_g3.md"
+  values:
+    sitemap: false
+    robots: "noindex, nofollow"
+- scope:
+    path: "lp/collab_g4.md"
+  values:
+    sitemap: false
+    robots: "noindex, nofollow"
+- scope:
+    path: "lp/collab_g5.md"
+  values:
+    sitemap: false
+    robots: "noindex, nofollow"
+- scope:
+    path: "lp/collab_gift.md"
+  values:
+    sitemap: false
+    robots: "noindex, nofollow"
+- scope:
+    path: "lp/collab_gift_g.md"
+  values:
+    sitemap: false
+    robots: "noindex, nofollow"
+- scope:
+    path: "lp/collab_gift_x.md"
+  values:
+    sitemap: false
+    robots: "noindex, nofollow"
+- scope:
+    path: "lp/collab_li.md"
+  values:
+    sitemap: false
+    robots: "noindex, nofollow"
+- scope:
+    path: "lp/collab_start.md"
+  values:
+    sitemap: false
+    robots: "noindex, nofollow"
+- scope:
+    path: "lp/collab_start_gift_g.md"
+  values:
+    sitemap: false
+    robots: "noindex, nofollow"
+- scope:
+    path: "lp/collab_start_gift_x.md"
+  values:
+    sitemap: false
+    robots: "noindex, nofollow"
+- scope:
+    path: "lp/collab_x.md"
+  values:
+    sitemap: false
+    robots: "noindex, nofollow"
 - scope:
     path: "*.*"
   values:
