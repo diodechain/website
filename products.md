@@ -1,5 +1,6 @@
 ---
 title: Solutions
+description: "Explore Diode solutions: Private AI infrastructure, Diode Collab E2EE messaging and file sharing, Diode CLI tunneling, Diode Vault, and the relay Network."
 layout: page
 class: header--dark
 permalink: /products/

@@ -1,5 +1,6 @@
 ---
 title: About
+description: "Learn about Diode's mission to enable digital sovereignty through serverless, blockchain-automated zero-trust networking and end-to-end encrypted tools."
 layout: page
 class: header--dark page--about
 permalink: /about/

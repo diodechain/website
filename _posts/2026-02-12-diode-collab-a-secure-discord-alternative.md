@@ -10,9 +10,9 @@ image: 	assets/img/blog/discord alternative blog.png
 
 ---
 
-In early 2026, the search for a Discord alternative accelerated after after Discord’s new [identity verification policy](https://www.theverge.com/tech/875309/discord-age-verification-global-roll-out) (requiring users to submit government IDs and facial scans) sparked major privacy concerns. As a result, many users are now searching for a Discord alternative that doesn't compromise their data security or anonymity. [Diode Collab™](https://collab.diode.io/) is emerging as a leading solution: a fully end-to-end encrypted, decentralized collaboration platform that protects both people and their information.
+In early 2026, the search for a Discord alternative accelerated after Discord’s new [identity verification policy](https://www.theverge.com/tech/875309/discord-age-verification-global-roll-out) (requiring users to submit government IDs and facial scans) sparked major privacy concerns. As a result, many users are now searching for a Discord alternative that doesn't compromise their data security or anonymity. [Diode Collab™](https://collab.diode.io/) is emerging as a leading solution: a fully end-to-end encrypted, decentralized collaboration platform that protects both people and their information.
 
-## Why Users Are Looking For a Discord Alternatives
+## Why Users Are Looking For a Discord Alternative
 
 Discord, while popular for communities and teams, was never designed with enterprise-grade privacy in mind. Recent reports of [data breaches](https://arstechnica.com/tech-policy/2026/02/discord-faces-backlash-over-age-checks-after-data-breach-exposed-70000-ids/) and the platform’s planned facial recognition measures raise serious questions about user control and identity tracking. Like many other collaboration platforms, Discord stores user data on centralized servers, meaning that the company (and by extension, other unwanted third parties) can access sensitive messages or files when breaches or requests occur.
 

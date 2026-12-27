@@ -1,5 +1,6 @@
 ---
 title: Private AI infrastructure for agentic systems
+description: "Private AI infrastructure, zero-trust P2P WireGuard, and end-to-end encrypted team collaboration secured by a serverless blockchain control plane."
 layout: page
 class: page--homepage header--dark
 redirect_from:

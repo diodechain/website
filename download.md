@@ -1,5 +1,6 @@
 ---
 title: Download Center
+description: "Download Diode Collab and Diode CLI for macOS, Windows, Linux, Raspberry Pi, iOS, and Android. Private E2EE messaging, file sharing, and zero-trust access."
 layout: page
 class: header--dark
 permalink: /download/

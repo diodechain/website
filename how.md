@@ -1,5 +1,6 @@
 ---
 title: How Diode works
+description: "See how Diode combines a decentralized TCP/UDP relay network with a blockchain-automated control plane for zero-trust, serverless security."
 layout: page
 class: header--white
 permalink: /how-it-works/
