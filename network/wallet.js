@@ -36,7 +36,9 @@ let Wallet = {
 
         this.initializing = true;
         if (!window.ethereum || !window.ethereum.isMetaMask) {
+            this.initializing = false;
             this.error = "Please install <a href='https://metamask.io/'>MetaMask</a>";
+            this.update(false);
             return;
         }
 
@@ -69,7 +71,6 @@ let Wallet = {
             // let currentChainId = null
             console.log("Accounts", accounts);
             this.account = valueToAddress(accounts[0]);
-            this.update(true)
 
             try {
                 let balance = await this.web3().eth.getBalance(this.account)
@@ -77,6 +78,7 @@ let Wallet = {
             } catch (error) {
                 this.error = error;
             }
+            this.update(true)
 
             if (!this.initialized) {
                 this.initialized = true
@@ -97,6 +99,7 @@ let Wallet = {
 
     async switchAccount() {
         await this.enable();
+        if (!this.enabled || !window.ethereum) return;
         return await window.ethereum.request({
             method: 'wallet_requestPermissions',
             params: [{ eth_accounts: {} }],
@@ -105,7 +108,7 @@ let Wallet = {
 
     handleChainChanged(chainId) {
         console.log("handleChainChanged", chainId, this.chainIdNumber())
-        if (chainId != this.chainIdNumber()) {
+        if (Number(chainId) !== this.chainIdNumber()) {
             this.error = "MetaMask is not connected to " + this.chain.chainName + " (" + chainId + ")";
             this.update(false);
             return;

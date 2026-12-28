@@ -3,7 +3,7 @@
     <div class="title row" style="display: flex; flex-direction: column;">
       <div style="display: flex; align-items: center;">
         <h1>Account: <% account || "Connect MetaMask" %></h1>
-        <button style="text-decoration: underline;" v-on:click="BaseWallet.switchAccount()" class="button">Switch Account</button>
+        <button style="text-decoration: underline;" v-on:click="switchAccount()" class="button">Switch Account</button>
       </div>
       <div style="display: flex; justify-content: space-between;">
         <h2>Gas token balance: <% formatAmountWithDecimals(balance, 4) %> ETH</h2>
@@ -397,6 +397,18 @@ var FleetRegistration = Vue.component("fleet_registration", {
     },
   },
   methods: {
+    switchAccount: async function () {
+      await this.enable();
+      if (!this.enabled || !window.ethereum) return;
+      try {
+        await window.ethereum.request({
+          method: 'wallet_requestPermissions',
+          params: [{ eth_accounts: {} }],
+        });
+      } catch (e) {
+        console.warn("switchAccount cancelled or failed:", e);
+      }
+    },
     enable: async function () {
       if (!window.ethereum || !window.ethereum.isMetaMask) {
         this.error =
@@ -499,7 +511,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
             if (accounts.length > 0) {
               this.account = accounts[0];
               this.getBalanceWithRetry();
-              this.getContracts();
+              this.getDiodeBalanceWithRetry();
             } else {
               this.enabled = false;
             }
@@ -667,9 +679,13 @@ var FleetRegistration = Vue.component("fleet_registration", {
             });
           });
         } else {
-          CallFleet("deviceWhitelist", this.contract, [device], (result) => {
+          CallFleetAsync("deviceWhitelist", this.contract, [device]).then((result) => {
             if (callback && typeof callback === 'function') {
               callback(result);
+            }
+          }).catch(() => {
+            if (callback && typeof callback === 'function') {
+              callback(false);
             }
           });
         }
@@ -1593,7 +1609,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
       return web3.utils.fromWei(amountWei);
     },
     formatAmountWithDecimals(amountWei, decimals) {
-      if (!amountWei) return "0.00";
+      if (!amountWei) return (0).toFixed(decimals != null ? decimals : 2);
       const amount = parseFloat(web3.utils.fromWei(amountWei));
       return amount.toFixed(decimals);
     },

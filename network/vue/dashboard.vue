@@ -143,9 +143,8 @@ var Dashboard = Vue.component("dashboard", {
                 this.registryVersion = await CallRegistry("Version", []);
                 this.currentEpoch = await CallRegistry("Epoch", []);
                 
-                // Then load the rest of the data
+                // Then load fleet data (Relay Nodes table is currently disabled in template)
                 await this.loadFleets();
-                await this.loadRelays();
             } catch (error) {
                 console.error("Error loading registry data:", error);
             }
