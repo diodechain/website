@@ -19,6 +19,4 @@ defmodule Abi do
 end
 
 
-Abi.update(contract_root, "TokenVesting", "vesting")
-Abi.update(contract_root, "YieldVault", "yieldvault")
 Abi.update(contract_root, "ERC20", "erc20")

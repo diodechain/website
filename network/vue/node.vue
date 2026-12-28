@@ -14,7 +14,7 @@
                             <span v-if="accountant_mismatch()" style="color: red; font-weight: bold;">Mismatch</span>
                         </h2>
                         <div style="margin-top: 11px">
-                            <button v-if="!enabled && !accountant_notset()" v-on:click="MoonbeamWallet.enable()" class="button">Connect Wallet</button>
+                            <button v-if="!enabled && !accountant_notset()" v-on:click="BaseWallet.enable()" class="button">Connect Wallet</button>
                             <span v-if="accountant_notset()">No accountant set</span>
 
                             <div v-if="accountant_active()">
@@ -94,7 +94,7 @@
                     </div>
                     <div class="doclet">
                         <h2>Balance</h2>
-                        <div class="link"><a target="_blank" :href="'https://moonscan.io/token/0x434116a99619f2B465A137199C38c1Aab0353913?a=' + nodeid" class="no-decoration">
+                        <div class="link"><a target="_blank" :href="'https://basescan.org/token/0x2bDC3e3441Dd5540eA50920C158405Ccd5727De2?a=' + nodeid" class="no-decoration">
                             <% node_balance %>
                         </a></div>
                     </div>
@@ -214,7 +214,7 @@
                     </tr>
                     <tr v-for="fleet in traffic['fleets'] ">
                         <td>
-                            <a :href="'https://moonscan.io/address/' + fleet['fleet']" target="_blank"><% fleet['fleet'].substring(0,10) %></a>
+                            <a :href="'https://basescan.org/address/' + fleet['fleet']" target="_blank"><% fleet['fleet'].substring(0,10) %></a>
                         </td>
                         <td>
                             <% number(fleet.total_tickets) %>
@@ -245,7 +245,7 @@
                     </tr>
                     <tr v-for="fleet in prev_traffic['fleets'] ">
                         <td>
-                            <a :href="'https://moonscan.io/address/' + fleet['fleet']" target="_blank"><% fleet['fleet'].substring(0,10) %></a>
+                            <a :href="'https://basescan.org/address/' + fleet['fleet']" target="_blank"><% fleet['fleet'].substring(0,10) %></a>
                         </td>
                         <td>
                             <% number(fleet.total_tickets) %>
@@ -300,7 +300,7 @@ var DiodeNode = Vue.component("diode_node", {
     },
 
     created: async function () {
-        MoonbeamWallet.subscribe(this);
+        BaseWallet.subscribe(this);
         this.updateNode(this.nodeid);
     },
 
@@ -424,14 +424,14 @@ var DiodeNode = Vue.component("diode_node", {
                 this.name = extra["name"] || 'unable to load';
             }
 
-            let traffic = this.connectivity ? await web3.eth.traffic(nodeid, 1284) : null;
+            let traffic = this.connectivity ? await web3.eth.traffic(nodeid, 8453) : null;
             if (traffic) {
                 this.traffic = traffic;
             } else {
                 this.traffic = 'unable to load';
             }
 
-            let prev_traffic = this.connectivity ? await web3.eth.traffic2(nodeid, 1284, this.number(this.traffic["epoch"]) - 1) : null;
+            let prev_traffic = this.connectivity ? await web3.eth.traffic2(nodeid, 8453, this.number(this.traffic["epoch"]) - 1) : null;
             if (prev_traffic) {
                 this.prev_traffic = prev_traffic;
             } else {
@@ -476,7 +476,7 @@ var DiodeNode = Vue.component("diode_node", {
         },
 
         async unstake() {
-            let [ok, ret] = await MoonbeamWallet.runTransaction(
+            let [ok, ret] = await BaseWallet.runTransaction(
                 "unstakeNode",
                 {
                     name: "unstakeNode",
@@ -490,7 +490,7 @@ var DiodeNode = Vue.component("diode_node", {
 
             if (ok) {
                 this.tx = ret;
-                let confirmed = await MoonbeamWallet.isTxConfirmed(ret);
+                let confirmed = await BaseWallet.isTxConfirmed(ret);
                 if (confirmed) {
                     this.node_info = await CallNodeRegistry("nodes", [this.nodeid]);
                 } else {

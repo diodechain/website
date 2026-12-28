@@ -11,11 +11,12 @@
             <div v-if="txid == null" class="box"
                 style="width: 600px; background-color: aliceblue; border: 1px solid black; margin: 2em auto auto auto; padding: 1em;">
                 <div class="box-header">
-                    <h3 class="box-title">Bridge Diode L1 to Moonbeam</h3>
-                    <p>This bridge allows you to bridge your Diode Tokens from Diode L1 to Moonbeam. All tokens are bridged into a <a href="/network/#/vault">Moonbeam Vault</a> with a 24 month lock.</p>
+                    <h3 class="box-title">Bridge Diode L1 to Base</h3>
+                    <p>This bridge allows you to bridge your Diode Tokens from Diode L1 to Base directly to your destination address.</p>
+                    <p v-if="!bridgeEnabled" style="color: #b45309; font-weight: 600;">Diode L1 → Base bridging is pending L1 activation.</p>
                 </div>
 
-                <!-- Form showing Diode -> Moonbeam and allow to enter amount -->
+                <!-- Form showing Diode -> Base and allow to enter amount -->
                 <form>
                     <label for="amount">You send</label>
                     <div style="position: relative">
@@ -37,7 +38,7 @@
                         </div>
                     </div>
                     
-                    <button v-if="enabled" v-on:click="bridge()" class="button" :disabled="pending" style="display: flex; align-items: center;">
+                    <button v-if="enabled" v-on:click="bridge()" class="button" :disabled="pending || !bridgeEnabled" style="display: flex; align-items: center;">
                         <span v-if="txStep == 0">Bridge</span>
                         <span v-else-if="txStep == 1">Signing</span>
                         <span v-else-if="txStep == 2">Confirming</span>
@@ -88,7 +89,7 @@
 
                 <div v-if="txStep == 4" class="box"
                     style="width: 600px; background-color: aliceblue; border: 1px solid black; margin: 2em auto auto auto; padding: 1em;">
-                    <a :href="'/network/#/vault/' + this.txSender">See your Moonbeam Vault</a>
+                    <a :href="'https://basescan.org/token/0x2bDC3e3441Dd5540eA50920C158405Ccd5727De2?a=' + this.txDestination" target="_blank">See your DIODE on Basescan</a>
                 </div>
             </div>
         </div>
@@ -112,12 +113,14 @@ var Bridge = Vue.component("bridge", {
             txBlock: null,
             txStep: 0,
             txPending: 50,
-            txSender: "(loading)"
+            txSender: "(loading)",
+            bridgeEnabled: false
         };
     },
 
     created() {
         Wallet.subscribe(this);
+        this.checkBridgeEnabled();
         this.updateTxid(this.txid);
     },
 
@@ -139,11 +142,29 @@ var Bridge = Vue.component("bridge", {
     },
 
     methods: {
+        async checkBridgeEnabled() {
+            try {
+                const enabledChainsAbi = {
+                    name: "enabledChains",
+                    type: "function",
+                    inputs: [{ type: "uint256", name: "chainId" }],
+                    outputs: [{ type: "bool", name: "" }]
+                };
+                this.bridgeEnabled = await async_call(
+                    enabledChainsAbi,
+                    "0x2c303A315a1Ee4c377E28121BaF30146e229731b",
+                    [8453]
+                );
+            } catch (err) {
+                console.warn("Failed to check enabledChains(8453):", err);
+                this.bridgeEnabled = false;
+            }
+        },
         async updateTxid(txid) {
             this.txBlock = null;
             this.txSender = "(loading)";
             this.txStep = 0;
-            this.txsLength = await async_call(bridgeOutMethods["txsLength"], "0x2c303A315a1Ee4c377E28121BaF30146e229731b", [1284]);
+            this.txsLength = await async_call(bridgeOutMethods["txsLength"], "0x2c303A315a1Ee4c377E28121BaF30146e229731b", [8453]);
 
             if (txid == null) return;
             if (txid >= this.txsLength) {
@@ -152,7 +173,7 @@ var Bridge = Vue.component("bridge", {
             }
 
             this.txStep = 2;
-            this.tx = await async_call(bridgeOutMethods["txsAt"], "0x2c303A315a1Ee4c377E28121BaF30146e229731b", [1284, txid]);
+            this.tx = await async_call(bridgeOutMethods["txsAt"], "0x2c303A315a1Ee4c377E28121BaF30146e229731b", [8453, txid]);
             this.txBlock = Number(this.tx[4]);
             this.txSender = this.tx[0];
             this.txDestination = this.tx[1];
@@ -169,11 +190,11 @@ var Bridge = Vue.component("bridge", {
             this.txPending = "~" + Math.floor(txPending * 12 / 60) + " minutes";
             console.log("currentBlock", this.currentBlock, "txBlock", this.txBlock, "txPending", this.txPending);
 
-            let moonLen = await this.callBridge("inTxsLength", [15]);
-            if (moonLen > this.txid) {
-                let moonTx = await this.callBridge("inTxsAt", [15, this.txid]);
-                console.log(moonTx.historyHash, this.tx[5]);
-                if (moonTx.historyHash == this.tx[5]) {
+            let baseLen = await this.callBridge("inTxsLength", [15]);
+            if (baseLen > this.txid) {
+                let baseTx = await this.callBridge("inTxsAt", [15, this.txid]);
+                console.log(baseTx.historyHash, this.tx[5]);
+                if (baseTx.historyHash == this.tx[5]) {
                     this.txStep = 4;
                 } else {
                     this.error = "Bridge transaction history hash mismatch";
@@ -195,6 +216,10 @@ var Bridge = Vue.component("bridge", {
         },
 
         async doBridge() {
+            if (!this.bridgeEnabled) {
+                this.error = "Diode L1 → Base bridging is pending L1 activation.";
+                return;
+            }
             if (this.amount < 0.1) {
                 this.error = "Amount must be greater than 0.1";
                 return;
@@ -211,16 +236,16 @@ var Bridge = Vue.component("bridge", {
                     inputs: [{ type: "address", name: "destination" }, { type: "uint256", name: "destinationChain" }]
                 },
                 "0x2c303A315a1Ee4c377E28121BaF30146e229731b",
-                [this.destination, 1284],
+                [this.destination, 8453],
                 web3.utils.numberToHex(web3.utils.toWei(this.amount))
             );
 
             if (ok) {
                 this.txStep = 1;
-                this.txsLength = await async_call(bridgeOutMethods["txsLength"], "0x2c303A315a1Ee4c377E28121BaF30146e229731b", [1284]);
+                this.txsLength = await async_call(bridgeOutMethods["txsLength"], "0x2c303A315a1Ee4c377E28121BaF30146e229731b", [8453]);
                 let confirmed = await Wallet.isTxConfirmed(ret);
                 if (confirmed) {
-                    let newTxsLength = await async_call(bridgeOutMethods["txsLength"], "0x2c303A315a1Ee4c377E28121BaF30146e229731b", [1284]);
+                    let newTxsLength = await async_call(bridgeOutMethods["txsLength"], "0x2c303A315a1Ee4c377E28121BaF30146e229731b", [8453]);
                     if (newTxsLength > this.txsLength) {
                         this.txid = newTxsLength - 1;
                         router.push('/bridge/' + this.txid);
@@ -235,7 +260,7 @@ var Bridge = Vue.component("bridge", {
 
         async callBridge(method, params) {
             let abi = bridgeInMethods[method];
-            return await callMoonbeam(abi, "0xA32a9eD71fBF22e6D197c13725Ad61958e9a4499", params);
+            return await callBase(abi, "0x988C891e92678e06bf0e7F01c9327208EE294a5c", params);
         }
     },
 });

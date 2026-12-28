@@ -3,10 +3,10 @@
     <div class="title row" style="display: flex; flex-direction: column;">
       <div style="display: flex; align-items: center;">
         <h1>Account: <% account || "Connect MetaMask" %></h1>
-        <button style="text-decoration: underline;" v-on:click="walletProvider.switchAccount()" class="button">Switch Account</button>
+        <button style="text-decoration: underline;" v-on:click="BaseWallet.switchAccount()" class="button">Switch Account</button>
       </div>
       <div style="display: flex; justify-content: space-between;">
-        <h2>Gas token balance: <% formatAmountWithDecimals(balance, 2) %> GLMR</h2>
+        <h2>Gas token balance: <% formatAmountWithDecimals(balance, 4) %> ETH</h2>
         <h2 style="margin-left: 32px;">DIODE token balance: <% formatAmountWithDecimals(diodeBalance, 2) %> DIODE</h2>
       </div>
     </div>
@@ -354,8 +354,8 @@ var FleetRegistration = Vue.component("fleet_registration", {
       searchResults: [],
       tableHeight: 300,
       contractsCount: 100,
-      diodeRegistryAddress: "0xD78653669fd3df4dF8F3141Ffa53462121d117a4",
-      fleetFactoryAddress: "0xa21D0a54dFee3Ff4B9f82959C09B538863744839",
+      diodeRegistryAddress: "0xfbfAF5BfF947869490C05d949c1BA5e260D6bd6E",
+      fleetFactoryAddress: "0x458b0bd5e346F9C64D07cb275f134E25B310Aa3D",
       fleetVersionLoading: false,
       fleetVersion: null,
       factoryVersion: null,
@@ -415,17 +415,16 @@ var FleetRegistration = Vue.component("fleet_registration", {
 
         }
 
-        const moonbeamChainData = [{
-          chainId: '0x504',
-          chainName: 'Moonbeam',
+        const baseChainData = [{
+          chainId: '0x2105',
+          chainName: 'Base',
           nativeCurrency: {
-            name: 'Glimmer',
-            symbol: 'GLMR',
+            name: 'Ether',
+            symbol: 'ETH',
             decimals: 18
           },
-          rpcUrls: ['https://rpc.api.moonbeam.network', 'wss://wss.api.moonbeam.network'],
-          blockExplorerUrls: ['https://moonbeam.moonscan.io/'],
-          iconUrls: ['https://moonbeam.network/wp-content/uploads/2020/03/Moonbeam-Favicon-550px-1-32x32.png']
+          rpcUrls: ['https://mainnet.base.org'],
+          blockExplorerUrls: ['https://basescan.org/']
         }];
         
         let chainId = null;
@@ -437,21 +436,21 @@ var FleetRegistration = Vue.component("fleet_registration", {
 
         }
         
-        if (chainId && chainId !== moonbeamChainData[0].chainId) {
+        if (chainId && chainId.toLowerCase() !== baseChainData[0].chainId.toLowerCase()) {
           try {
             await window.ethereum.request({
               method: 'wallet_switchEthereumChain',
-              params: [{ chainId: moonbeamChainData[0].chainId }],
+              params: [{ chainId: baseChainData[0].chainId }],
             });
           } catch (switchError) {
-            if (switchError.code === 4902 || switchError.message.includes("wallet_addEthereumChain")) {
+            if (switchError.code === 4902 || (switchError.message && switchError.message.includes("wallet_addEthereumChain"))) {
               try {
                 await window.ethereum.request({ 
                   method: 'wallet_addEthereumChain', 
-                  params: moonbeamChainData 
+                  params: baseChainData 
                 });
               } catch (addError) {
-                alert("Could not add Moonbeam network to MetaMask. Please add it manually in your MetaMask settings.");
+                alert("Could not add Base network to MetaMask. Please add it manually in your MetaMask settings.");
               }
             }
           }
@@ -459,8 +458,8 @@ var FleetRegistration = Vue.component("fleet_registration", {
         
         try {
           chainId = await window.ethereum.request({ method: 'eth_chainId' });
-          if (chainId !== moonbeamChainData[0].chainId) {
-            alert("This page requires the Moonbeam network. Please switch networks in MetaMask and reload the page.");
+          if (chainId.toLowerCase() !== baseChainData[0].chainId.toLowerCase()) {
+            alert("This page requires the Base network. Please switch networks in MetaMask and reload the page.");
             return;
           }
         } catch (verifyChainError) {
@@ -499,7 +498,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
           window.ethereum.on("accountsChanged", (accounts) => {
             if (accounts.length > 0) {
               this.account = accounts[0];
-              this.getBalance();
+              this.getBalanceWithRetry();
               this.getContracts();
             } else {
               this.enabled = false;
@@ -518,8 +517,8 @@ var FleetRegistration = Vue.component("fleet_registration", {
         }
         
         const networkId = await window.ethereum.request({ method: 'net_version' });
-        if (networkId !== "1284") { // Moonbeam is network ID 1284
-          alert("Please switch to the Moonbeam network in MetaMask");
+        if (networkId !== "8453") { // Base is network ID 8453
+          alert("Please switch to the Base network in MetaMask");
           this.submitFleet = false;
           return;
         }
@@ -552,7 +551,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
       let attempt = 0;
       while (attempt < retries) {
         try {
-          const balance = await MoonbeamWallet.web3().eth.getBalance(this.account);
+          const balance = await BaseWallet.web3().eth.getBalance(this.account);
           this.balance = balance;
           return;
         } catch (error) {
@@ -590,7 +589,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
       this.loadFleetVersionInfo();
     },
     addDevice: function (id, saveInStorage) {
-      if (this.devices[id] || !MoonbeamWallet.web3().utils.isAddress(id)) return;
+      if (this.devices[id] || !BaseWallet.web3().utils.isAddress(id)) return;
 
       let dev = {
         id,
@@ -619,7 +618,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
       }
     },
     isValidAddress: function (address) {
-      return MoonbeamWallet.web3().utils.isAddress(address);
+      return BaseWallet.web3().utils.isAddress(address);
     },
     validateDeviceId: function () {
     },
@@ -629,24 +628,24 @@ var FleetRegistration = Vue.component("fleet_registration", {
       try {
         const deviceWhitelistMethod = fleetMethods["deviceWhitelist"];
         if (deviceWhitelistMethod) {
-          const callData = MoonbeamWallet.web3().eth.abi.encodeFunctionCall(
+          const callData = BaseWallet.web3().eth.abi.encodeFunctionCall(
             deviceWhitelistMethod,
             [device]
           );
           
-          MoonbeamWallet.web3().eth.call({
+          BaseWallet.web3().eth.call({
             to: this.contract,
             data: callData
           }).then(response => {
             try {
-              const decodedResponse = MoonbeamWallet.web3().eth.abi.decodeParameter('bool', response);
+              const decodedResponse = BaseWallet.web3().eth.abi.decodeParameter('bool', response);
               
               if (callback && typeof callback === 'function') {
                 callback(decodedResponse);
               }
             } catch (decodeError) {
               try {
-                const decoded = MoonbeamWallet.web3().eth.abi.decodeParameter('uint256', response);
+                const decoded = BaseWallet.web3().eth.abi.decodeParameter('uint256', response);
                 if (callback && typeof callback === 'function') {
                   callback(decoded !== '0');
                 }
@@ -657,9 +656,13 @@ var FleetRegistration = Vue.component("fleet_registration", {
               }
             }
           }).catch(err => {
-            CallFleet("deviceWhitelist", this.contract, [device], (result) => {
+            CallFleetAsync("deviceWhitelist", this.contract, [device]).then((result) => {
               if (callback && typeof callback === 'function') {
                 callback(result);
+              }
+            }).catch(() => {
+              if (callback && typeof callback === 'function') {
+                callback(false);
               }
             });
           });
@@ -685,7 +688,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
             isAllowed = true;
           } else if (typeof allowed === 'string' && allowed !== '0x' && allowed !== '0x0') {
             if (allowed.startsWith('0x')) {
-              const hexNumber = MoonbeamWallet.web3().utils.hexToNumber(allowed);
+              const hexNumber = BaseWallet.web3().utils.hexToNumber(allowed);
               isAllowed = hexNumber !== 0;
             } else {
               isAllowed = allowed !== '0' && allowed !== 'false';
@@ -855,11 +858,11 @@ var FleetRegistration = Vue.component("fleet_registration", {
 
         let isProxyOwner = false;
         try {
-          const storage = await MoonbeamWallet.web3().eth.getStorageAt(
+          const storage = await BaseWallet.web3().eth.getStorageAt(
             this.contract,
             this.fleetProxyOwnerSlot
           );
-          const owner = MoonbeamWallet.web3().utils.toChecksumAddress(
+          const owner = BaseWallet.web3().utils.toChecksumAddress(
             "0x" + storage.slice(-40)
           );
           isProxyOwner = owner.toLowerCase() === this.account.toLowerCase();
@@ -890,8 +893,8 @@ var FleetRegistration = Vue.component("fleet_registration", {
       try {
         try {
           const networkId = await window.ethereum.request({ method: "net_version" });
-          if (networkId !== "1284") {
-            alert("Please switch to the Moonbeam network in MetaMask");
+          if (networkId !== "8453") {
+            alert("Please switch to the Base network in MetaMask");
             return;
           }
         } catch (networkErr) {
@@ -903,7 +906,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
           throw new Error("_proxy_set_target method not found in ABI definitions");
         }
 
-        const methodCall = MoonbeamWallet.web3().eth.abi.encodeFunctionCall(
+        const methodCall = BaseWallet.web3().eth.abi.encodeFunctionCall(
           methodAbi,
           [implementation]
         );
@@ -911,8 +914,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
         const txParams = {
           from: this.account,
           to: this.contract,
-          data: methodCall,
-          gas: "200000"
+          data: methodCall
         };
 
         try {
@@ -922,6 +924,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
           });
           txParams.gas = gasEstimate;
         } catch (gasError) {
+          txParams.gas = "0x30d40";
         }
 
         const tx = await window.ethereum.request({
@@ -937,11 +940,11 @@ var FleetRegistration = Vue.component("fleet_registration", {
         }
       } catch (err) {
         if (err.message && err.message.includes("connection not open")) {
-          alert("Network connection to Moonbeam is unavailable. Please check your internet connection and try again later.");
+          alert("Network connection to Base is unavailable. Please check your internet connection and try again later.");
         } else if (err.message && (err.message.includes("JsonRpcEngine") || err.message.includes("Internal JSON-RPC error"))) {
           alert("Network issue detected. Your transaction may still be processed. Please wait a few minutes and check the fleet version again.");
         } else if (err.message && err.message.includes("insufficient funds")) {
-          alert("Your account doesn't have enough funds to upgrade the fleet. You need some GLMR tokens in your account.");
+          alert("Your account doesn't have enough funds to upgrade the fleet. You need some ETH tokens in your account.");
         } else if (err.message && err.message.includes("User denied")) {
           alert("Transaction was rejected in your wallet. Please try again and approve the transaction.");
         } else {
@@ -975,7 +978,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
         checkCount++;
 
         setTimeout(() => {
-          MoonbeamWallet.web3().eth.getTransactionReceipt(txHash)
+          BaseWallet.web3().eth.getTransactionReceipt(txHash)
             .then(receipt => {
               if (receipt) {
                 if (receipt.status) {
@@ -1018,8 +1021,8 @@ var FleetRegistration = Vue.component("fleet_registration", {
       try {
         try {
           const networkId = await window.ethereum.request({ method: 'net_version' });
-          if (networkId !== "1284") { // Moonbeam is network ID 1284
-            alert("Please switch to the Moonbeam network in MetaMask");
+          if (networkId !== "8453") { // Base is network ID 8453
+            alert("Please switch to the Base network in MetaMask");
             this.submitFleet = false;
             return;
           }
@@ -1027,7 +1030,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
         }
         
         try {
-          const code = await MoonbeamWallet.web3().eth.getCode(this.fleetFactoryAddress);
+          const code = await BaseWallet.web3().eth.getCode(this.fleetFactoryAddress);
           if (code.length <= 2) {
             throw new Error("Factory contract not found at specified address");
           }
@@ -1039,15 +1042,14 @@ var FleetRegistration = Vue.component("fleet_registration", {
           throw new Error("CreateFleetContract method not found in ABI definitions");
         }
         
-        const methodCall = MoonbeamWallet.web3().eth.abi.encodeFunctionCall(
+        const methodCall = BaseWallet.web3().eth.abi.encodeFunctionCall(
           methodAbi, [this.account, this.account]
         );
         
         const txParams = {
           from: this.account,
           to: this.fleetFactoryAddress,
-          data: methodCall,
-          gas: "1500000"
+          data: methodCall
         };
         
         try {
@@ -1057,6 +1059,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
           });
           txParams.gas = gasEstimate;
         } catch (gasError) {
+          txParams.gas = "0x16e360";
         }
         
         const tx = await window.ethereum.request({
@@ -1084,11 +1087,11 @@ var FleetRegistration = Vue.component("fleet_registration", {
         this.submitFleet = false;
         
         if (err.message && err.message.includes("connection not open")) {
-          alert("Network connection to Moonbeam is unavailable. Please check your internet connection and try again later.");
+          alert("Network connection to Base is unavailable. Please check your internet connection and try again later.");
         } else if (err.message && (err.message.includes("JsonRpcEngine") || err.message.includes("Internal JSON-RPC error"))) {
           alert("Network issue detected. Your transaction may still be processed. Please wait a few minutes and check if your fleet appears. If not, please try again.");
         } else if (err.message && err.message.includes("insufficient funds")) {
-          alert("Your account doesn't have enough funds to create a fleet. You need some GLMR tokens in your account.");
+          alert("Your account doesn't have enough funds to create a fleet. You need some ETH tokens in your account.");
         } else if (err.message && err.message.includes("User denied")) {
           alert("Transaction was rejected in your wallet. Please try again and approve the transaction.");
         } else {
@@ -1121,11 +1124,9 @@ var FleetRegistration = Vue.component("fleet_registration", {
         checkCount++;
         
         setTimeout(() => {
-          MoonbeamWallet.web3().eth.getTransactionReceipt(txHash)
+          BaseWallet.web3().eth.getTransactionReceipt(txHash)
             .then(receipt => {
               if (receipt) {
-                clearInterval(checkInterval);
-                
                 if (receipt.status) {
                   if (receipt.contractAddress) {
                     if (!this.contracts.includes(receipt.contractAddress)) {
@@ -1182,7 +1183,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
       
       const allowedValue = allowed === true;
       
-      let call = MoonbeamWallet.web3().eth.abi.encodeFunctionCall(
+      let call = BaseWallet.web3().eth.abi.encodeFunctionCall(
         setDeviceWhitelistMethod,
         [device, allowedValue]
       );
@@ -1193,8 +1194,8 @@ var FleetRegistration = Vue.component("fleet_registration", {
         
         try {
           const networkId = await window.ethereum.request({ method: 'net_version' });
-          if (networkId !== "1284") { 
-            alert("Please switch to the Moonbeam network in MetaMask");
+          if (networkId !== "8453") { 
+            alert("Please switch to the Base network in MetaMask");
             this.$set(this.submitDevices, device, false);
             return;
           }
@@ -1220,7 +1221,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
               });
               txParams.gas = gasEstimate;
             } catch (gasError) {
-              txParams.gas = "200000";
+              txParams.gas = "0x30d40";
             }
             
             tx = await window.ethereum.request({
@@ -1268,11 +1269,11 @@ var FleetRegistration = Vue.component("fleet_registration", {
         this.$set(this.submitDevices, device, false);
         
         if (err.message && err.message.includes("connection not open")) {
-          alert("Network connection to Moonbeam is unavailable. Please check your internet connection and try again later.");
+          alert("Network connection to Base is unavailable. Please check your internet connection and try again later.");
         } else if (err.message && err.message.includes("JsonRpcEngine")) {
           alert("Network issue detected. Your whitelist operation may still be processed. Please wait a few minutes and check the device status again.");
         } else if (err.message && err.message.includes("insufficient funds")) {
-          alert("Your account doesn't have enough funds for this operation. You need some GLMR tokens in your account.");
+          alert("Your account doesn't have enough funds for this operation. You need some ETH tokens in your account.");
         } else if (err.message && err.message.includes("User denied")) {
           alert("Transaction was rejected in your wallet. Please try again and approve the transaction.");
         } else {
@@ -1282,7 +1283,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
     },
     checkWhitelistTransactionInBackground(txHash, device) {
       const checkInterval = setInterval(() => {
-        MoonbeamWallet.web3().eth.getTransactionReceipt(txHash)
+        BaseWallet.web3().eth.getTransactionReceipt(txHash)
           .then(receipt => {
             if (receipt) {
               clearInterval(checkInterval);
@@ -1292,17 +1293,17 @@ var FleetRegistration = Vue.component("fleet_registration", {
                   try {
                     const deviceWhitelistMethod = fleetMethods["deviceWhitelist"];
                     if (deviceWhitelistMethod) {
-                      const callData = MoonbeamWallet.web3().eth.abi.encodeFunctionCall(
+                      const callData = BaseWallet.web3().eth.abi.encodeFunctionCall(
                         deviceWhitelistMethod,
                         [device]
                       );
                       
-                      MoonbeamWallet.web3().eth.call({
+                      BaseWallet.web3().eth.call({
                         to: this.contract,
                         data: callData
                       }).then(response => {
                         try {
-                          const decodedResponse = MoonbeamWallet.web3().eth.abi.decodeParameter('bool', response);
+                          const decodedResponse = BaseWallet.web3().eth.abi.decodeParameter('bool', response);
                           
                           if (this.devices[device]) {
                             this.devices[device].allowed = decodedResponse;
@@ -1347,7 +1348,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
         return;
       }
       
-      const stakeAmountWei = MoonbeamWallet.web3().utils.toWei(this.stakeAmount.toString(), 'ether');
+      const stakeAmountWei = BaseWallet.web3().utils.toWei(this.stakeAmount.toString(), 'ether');
       
       if (BigInt(stakeAmountWei) > BigInt(this.diodeBalance)) {
         this.stakeError = "Insufficient DIODE tokens in your wallet";
@@ -1357,8 +1358,8 @@ var FleetRegistration = Vue.component("fleet_registration", {
       
       try {
         const chainId = await window.ethereum.request({ method: 'eth_chainId' });
-        if (chainId !== '0x504') { // Moonbeam
-          this.stakeError = "Please switch to Moonbeam network in MetaMask";
+        if (chainId.toLowerCase() !== '0x2105') { // Base
+          this.stakeError = "Please switch to Base network in MetaMask";
           return;
         }
       } catch (error) {
@@ -1368,7 +1369,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
       this.stakeError = "";
       
       try {
-        const amountInWei = MoonbeamWallet.web3().utils.toWei(this.stakeAmount.toString(), 'ether');
+        const amountInWei = BaseWallet.web3().utils.toWei(this.stakeAmount.toString(), 'ether');
         
         try {
           const allowanceMethod = erc20Abi.find(m => m.name === "allowance");
@@ -1376,17 +1377,17 @@ var FleetRegistration = Vue.component("fleet_registration", {
             throw new Error("Could not find allowance method in ERC20 ABI");
           }
           
-          const allowanceCall = MoonbeamWallet.web3().eth.abi.encodeFunctionCall(
+          const allowanceCall = BaseWallet.web3().eth.abi.encodeFunctionCall(
             allowanceMethod, 
             [this.account, this.diodeRegistryAddress]
           );
           
-          const currentAllowance = await MoonbeamWallet.web3().eth.call({
+          const currentAllowance = await BaseWallet.web3().eth.call({
             to: DiodeToken,
             data: allowanceCall
           });
           
-          const decodedAllowance = MoonbeamWallet.web3().eth.abi.decodeParameter('uint256', currentAllowance);
+          const decodedAllowance = BaseWallet.web3().eth.abi.decodeParameter('uint256', currentAllowance);
           
           const needsApproval = BigInt(decodedAllowance) < BigInt(amountInWei);
           
@@ -1396,7 +1397,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
               throw new Error("Could not find approve method in ERC20 ABI");
             }
             
-            const approveCall = MoonbeamWallet.web3().eth.abi.encodeFunctionCall(
+            const approveCall = BaseWallet.web3().eth.abi.encodeFunctionCall(
               approveMethod, 
               [this.diodeRegistryAddress, amountInWei]
             );
@@ -1414,7 +1415,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
               });
               approveTxParams.gas = approveGasEstimate;
             } catch (gasError) {
-              approveTxParams.gas = "100000";
+              approveTxParams.gas = "0x186a0";
             }
             
             alert("You'll need to approve two transactions. First to authorize token spending, then to complete the staking.");
@@ -1436,7 +1437,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
             throw new Error("Could not find ContractStake method in registryMethods");
           }
           
-          const stakeData = MoonbeamWallet.web3().eth.abi.encodeFunctionCall(
+          const stakeData = BaseWallet.web3().eth.abi.encodeFunctionCall(
             stakeMethod, 
             [this.contract, amountInWei]
           );
@@ -1454,7 +1455,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
             });
             stakeTxParams.gas = gasEstimate;
           } catch (gasError) {
-            stakeTxParams.gas = "300000";
+            stakeTxParams.gas = "0x493e0";
           }
           
           if (needsApproval) {
@@ -1503,7 +1504,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
       
       while (attempts < maxAttempts) {
         try {
-          const receipt = await MoonbeamWallet.web3().eth.getTransactionReceipt(txHash);
+          const receipt = await BaseWallet.web3().eth.getTransactionReceipt(txHash);
           if (receipt) {
             return receipt;
           }
@@ -1535,7 +1536,7 @@ var FleetRegistration = Vue.component("fleet_registration", {
           ) {
             reject(false);
           }
-          MoonbeamWallet.web3().eth
+          BaseWallet.web3().eth
             .getTransactionReceipt(txHash)
             .then(
               function (tx) {
@@ -1610,8 +1611,8 @@ var FleetRegistration = Vue.component("fleet_registration", {
       return address.slice(0, 6) + '...' + address.slice(-4);
     },
     handleChainChanged: function(chainId) {
-      if (chainId !== 1284) { 
-        alert("This page requires the Moonbeam network. Some features may not work correctly.");
+      if (chainId !== 8453) { 
+        alert("This page requires the Base network. Some features may not work correctly.");
       }
       
       this.getContracts();

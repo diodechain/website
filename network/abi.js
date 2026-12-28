@@ -1,8 +1,8 @@
 const DNSAddr = "0xaf60faa5cd840b724742f1af116168276112d6a6"
-const Registry = "0xD78653669fd3df4dF8F3141Ffa53462121d117a4"
-const NodeRegistry = "0xc4b466f63c0A31302Bc8A688A7c90e1199Bb6f84"
-const DiodeToken = "0x434116a99619f2B465A137199C38c1Aab0353913"
-const FleetFactory = "0xa21D0a54dFee3Ff4B9f82959C09B538863744839"
+const Registry = "0xfbfAF5BfF947869490C05d949c1BA5e260D6bd6E"
+const NodeRegistry = "0xBC7a66a80E760dD0D84f6e39Df6cfD937C6c94F6"
+const DiodeToken = "0x2bDC3e3441Dd5540eA50920C158405Ccd5727De2"
+const FleetFactory = "0x458b0bd5e346F9C64D07cb275f134E25B310Aa3D"
 let DNSActive = {};
 let DNSCache = {}
 let DNSAlias = {
@@ -45,6 +45,10 @@ var fleetMethods = {
             type: "address",
             name: "device"
         }],
+        outputs: [{
+            type: "bool",
+            name: ""
+        }]
     },
 
     "accessWhitelist": {
@@ -654,19 +658,18 @@ var fleetFactoryMethods = {
     }
 }
 
-async function callMoonbeam(abi, to, args) {
-    let call = moonbeam.eth.abi.encodeFunctionCall(abi, args)
-    let data = await moonbeam.eth.call({
+async function callBase(abi, to, args) {
+    let call = baseWeb3.eth.abi.encodeFunctionCall(abi, args)
+    let data = await baseWeb3.eth.call({
         to: to,
-        data: call,
-        gasPrice: 0
+        data: call
     })
 
     if (abi.outputs) {
         if (abi.outputs[0].components) {
-            data = moonbeam.eth.abi.decodeParameters(abi.outputs[0].components, data);
+            data = baseWeb3.eth.abi.decodeParameters(abi.outputs[0].components, data);
         } else {
-            data = moonbeam.eth.abi.decodeParameter(abi.outputs[0], data);
+            data = baseWeb3.eth.abi.decodeParameter(abi.outputs[0], data);
         }
     }
     return data;
@@ -704,15 +707,15 @@ function CallDNS(name, args, callback) {
 }
 
 async function CallNodeRegistry(name, args) {
-    return await callMoonbeam(nodeRegistryMethods[name], NodeRegistry, args)
+    return await callBase(nodeRegistryMethods[name], NodeRegistry, args)
 }
 
 async function CallRegistry(name, args) {
-    return await callMoonbeam(registryMethods[name], Registry, args)
+    return await callBase(registryMethods[name], Registry, args)
 }
 
 async function CallToken(name, args) {
-    return await callMoonbeam(erc20Abi.find(m => m.name === name), DiodeToken, args)
+    return await callBase(erc20Abi.find(m => m.name === name), DiodeToken, args)
 }
 
 function CallFleet(name, to, args, callback) {
@@ -720,12 +723,12 @@ function CallFleet(name, to, args, callback) {
 }
 
 async function CallFleetAsync(name, to, args) {
-    return await callMoonbeam(fleetMethods[name], to, args);
+    return await callBase(fleetMethods[name], to, args);
 }
 
 async function CallFleetFactory(name, args) {
     try {
-        return await callMoonbeam(fleetFactoryMethods[name], FleetFactory, args);
+        return await callBase(fleetFactoryMethods[name], FleetFactory, args);
     } catch (error) {
         console.error(`CallFleetFactory(${name}) error:`, error);
         throw error;

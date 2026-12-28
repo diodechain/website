@@ -1,6 +1,6 @@
 self.__precacheManifest = (self.__precacheManifest || []).concat([
   {
-    "revision": "1542ff2374fbd409a9e70e4aedf8c3bc",
+    "revision": "68c873fd9dd73f88c2f8c2fb7eabd78a",
     "url": "/vesting/index.html"
   },
   {
@@ -8,7 +8,7 @@ self.__precacheManifest = (self.__precacheManifest || []).concat([
     "url": "/vesting/static/css/2.37c3a404.chunk.css"
   },
   {
-    "revision": "fa7ec2cdf5c2656e8aae",
+    "revision": "f99038772958e09fecf9",
     "url": "/vesting/static/css/main.329e29d2.chunk.css"
   },
   {
@@ -20,12 +20,12 @@ self.__precacheManifest = (self.__precacheManifest || []).concat([
     "url": "/vesting/static/js/2.8ff4c816.chunk.js.LICENSE.txt"
   },
   {
-    "revision": "fa7ec2cdf5c2656e8aae",
-    "url": "/vesting/static/js/main.d6a4c8ea.chunk.js"
+    "revision": "f99038772958e09fecf9",
+    "url": "/vesting/static/js/main.ecdba553.chunk.js"
   },
   {
     "revision": "4e0e34f265fae8f33b01b27ae29d9d6f",
-    "url": "/vesting/static/js/main.d6a4c8ea.chunk.js.LICENSE.txt"
+    "url": "/vesting/static/js/main.ecdba553.chunk.js.LICENSE.txt"
   },
   {
     "revision": "14ffbe1b5f1c34c5926e",

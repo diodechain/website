@@ -38,7 +38,7 @@
                             <tr v-for="fleet in fleets" :key="fleet.address">
                                 <td style="display: flex; align-items: center; gap: 10px; overflow: clip;">
                                     <img v-if="fleet.icon" :src="'network/' + fleet.icon" class="fleet-icon" style="width: 2em;"/>
-                                    <a :href="'https://moonscan.io/address/' + fleet.address" target="_blank">
+                                    <a :href="'https://basescan.org/address/' + fleet.address" target="_blank">
                                         <% fleet.name %>
                                     </a>
                                 </td>
