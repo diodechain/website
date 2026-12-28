@@ -114,7 +114,9 @@ var Bridge = Vue.component("bridge", {
             txStep: 0,
             txPending: 50,
             txSender: "(loading)",
-            bridgeEnabled: null
+            bridgeEnabled: null,
+            bridgeRetryTimer: null,
+            bridgeRetryCount: 0
         };
     },
 
@@ -122,6 +124,13 @@ var Bridge = Vue.component("bridge", {
         Wallet.subscribe(this);
         this.checkBridgeEnabled();
         this.updateTxid(this.txid);
+    },
+
+    beforeDestroy() {
+        if (this.bridgeRetryTimer) {
+            clearTimeout(this.bridgeRetryTimer);
+            this.bridgeRetryTimer = null;
+        }
     },
 
     watch: {
@@ -158,7 +167,10 @@ var Bridge = Vue.component("bridge", {
             } catch (err) {
                 console.warn("Failed to check enabledChains(8453):", err);
                 this.bridgeEnabled = null;
-                setTimeout(() => { this.checkBridgeEnabled(); }, 5000);
+                if (this.bridgeRetryCount < 12) {
+                    this.bridgeRetryCount += 1;
+                    this.bridgeRetryTimer = setTimeout(() => { this.checkBridgeEnabled(); }, 5000);
+                }
             }
         },
         async updateTxid(txid) {
@@ -169,7 +181,7 @@ var Bridge = Vue.component("bridge", {
 
             if (txid == null) return;
             const txidNum = Number(txid);
-            if (!Number.isFinite(txidNum) || txidNum < 0 || txidNum >= this.txsLength) {
+            if (txid === "" || !Number.isInteger(txidNum) || txidNum < 0 || txidNum >= this.txsLength) {
                 this.error = "Invalid bridge transaction number";
                 return;
             }

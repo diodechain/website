@@ -431,7 +431,7 @@ var DiodeNode = Vue.component("diode_node", {
                 this.traffic = 'unable to load';
             }
 
-            let prev_traffic = (this.connectivity && traffic && traffic["epoch"] != null)
+            let prev_traffic = (this.connectivity && traffic && traffic["epoch"] != null && this.number(traffic["epoch"]) > 0)
                 ? await web3.eth.traffic2(nodeid, 8453, this.number(traffic["epoch"]) - 1)
                 : null;
             if (prev_traffic) {
@@ -440,7 +440,16 @@ var DiodeNode = Vue.component("diode_node", {
                 this.prev_traffic = null;
             }
 
-            let usageHistory = this.connectivity ? Object.entries(await web3.eth.usageHistory(nodeid, from, to, 60 * 5)).sort() : null;
+            if (!this.connectivity) {
+                this.usageHistory = 'unable to load';
+                return;
+            }
+            let rawUsageHistory = await web3.eth.usageHistory(nodeid, from, to, 60 * 5);
+            if (!rawUsageHistory) {
+                this.usageHistory = 'unable to load';
+                return;
+            }
+            let usageHistory = Object.entries(rawUsageHistory).sort();
             console.log("usageHistory", usageHistory)
             let chartData = usageHistory.map(([time, value]) => ({ time, value: this.number(value["edge_traffic_in"]) + this.number(value["edge_traffic_out"]) }));
             this.chart = {
