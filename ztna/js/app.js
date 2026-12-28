@@ -405,31 +405,43 @@ const app = createApp({
     window.loadUserData = () => loadUserData(); 
     window.connectWallet = () => connectWallet();
 
-    // Validate address with debouncing
+    // Validate address with debouncing and sequence guard against stale async results
+    let validationSeq = 0;
+
     const validateAddress = async (address) => {
-      if (!address) {
+      const seq = ++validationSeq;
+      const trimmed = typeof address === 'string' ? address.trim() : '';
+      if (!trimmed) {
         addressValidationState.value = '';
         return;
       }
-      
-      // Check if it's a BNS name (contains a dot) or an Ethereum address
-      if (address.startsWith('0x') && address.length == 42) {
+
+      if (utils.isValidAddress(trimmed)) {
         addressValidationState.value = 'valid';
       } else {
-        let resolvedAddress = await bnsOperations.resolveName(address);
-        if (resolvedAddress) {
-          addressValidationState.value = 'valid';
-        } else {
+        try {
+          const resolvedAddress = await bnsOperations.resolveName(trimmed);
+          if (seq !== validationSeq) {
+            return;
+          }
+          addressValidationState.value = resolvedAddress ? 'valid' : 'invalid';
+        } catch (error) {
+          console.error('Error resolving BNS name:', error);
+          if (seq !== validationSeq) {
+            return;
+          }
           addressValidationState.value = 'invalid';
         }
       }
     };
 
     const debouncedValidateAddress = (event) => {
+      validationSeq++;
+      addressValidationState.value = '';
       if (validationTimeout.value) {
         clearTimeout(validationTimeout.value);
       }
-      
+
       validationTimeout.value = setTimeout(() => {
         validateAddress(event.target.value);
       }, 300); // 300ms debounce
@@ -437,6 +449,7 @@ const app = createApp({
 
     // Reset validation state when modal is closed
     const closeAddUserModal = () => {
+      validationSeq++;
       showingAddUserModal.value = false;
       targetFleetForUser.value = null;
       newUserAddress.value = '';
@@ -512,12 +525,27 @@ const app = createApp({
       connectWallet,
       createFleet,
       addFleetUser: async (fleetAddress, userAddress) => {
-        if (!await wallet.isUserWallet(userAddress)) {
+        const trimmed = typeof userAddress === 'string' ? userAddress.trim() : '';
+        let resolvedAddress = trimmed;
+        if (!utils.isValidAddress(resolvedAddress)) {
+          try {
+            resolvedAddress = await bnsOperations.resolveName(trimmed);
+          } catch (error) {
+            console.error('Error resolving BNS name:', error);
+            resolvedAddress = null;
+          }
+          if (!resolvedAddress) {
+            utils.showToastMessage('Invalid Ethereum address or BNS name');
+            return;
+          }
+        }
+
+        if (!await wallet.isUserWallet(resolvedAddress)) {
           utils.showToastMessage('This is not a ZTNA Account, please use a ZTNA Account to share the perimeter to');
           return;
         }
 
-        await registryOperations.addFleetUser(fleetAddress, userAddress);
+        await registryOperations.addFleetUser(fleetAddress, resolvedAddress);
         await closeAddUserModal();
         await loadUserData();
       },

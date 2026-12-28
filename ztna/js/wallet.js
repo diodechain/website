@@ -408,13 +408,13 @@ export async function call(abi, address, method, args) {
     let targetContract = new web3.eth.Contract([methodAbi], address);
     let data = targetContract.methods[method](...args).encodeABI();
 
-    let submitAbi = walletAbi.find(item => item.name === 'submit' && item.inputs.length === 3);
-    if (!submitAbi) {
+    const baseSubmitAbi = walletAbi.find(item => item.name === 'submit' && item.inputs.length === 3);
+    if (!baseSubmitAbi) {
       throw new Error(`Submit method not found in wallet ABI`);
     }
 
-    // Constructing meta transaction ABI
-    submitAbi.outputs = methodAbi.outputs;
+    // Constructing meta transaction ABI without mutating shared walletAbi
+    const submitAbi = { ...baseSubmitAbi, outputs: methodAbi.outputs };
     let metaContract = new web3.eth.Contract([submitAbi], userWallet);
     return await metaContract.methods.submit(address, token, data).call();
   } catch (error) {

@@ -2,6 +2,7 @@
 import * as wallet from './wallet.js';
 import fleetContractAbi from './perimeter-abi.js';
 import * as bnsOperations from './bns-operations.js';
+import * as utils from './utils.js';
 
 // Helper function for sending transactions
 async function doSend(fleetAddress, method, args, successMessage) {
@@ -31,13 +32,16 @@ export async function getPerimeterUsers(fleetAddress) {
 // Add a user to a fleet
 export async function addFleetUser(fleetAddress, userAddress, nickname = '', email = '', avatarURI = '') {
   // Check if user is an address or a BNS name
-  if (userAddress.includes('.') || !userAddress.startsWith('0x')) {
+  const trimmed = typeof userAddress === 'string' ? userAddress.trim() : userAddress;
+  if (!utils.isValidAddress(trimmed)) {
     // It's a BNS name, resolve it to an address
-    const resolvedAddress = await bnsOperations.resolveName(userAddress);
+    const resolvedAddress = await bnsOperations.resolveName(trimmed);
     if (!resolvedAddress) {
       throw new Error('Invalid BNS name');
     }
     userAddress = resolvedAddress;
+  } else {
+    userAddress = trimmed;
   }
 
   return doSend(
