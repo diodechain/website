@@ -275,11 +275,23 @@ const app = createApp({
       }
     };
 
+    let addUserModalSeq = 0;
+    let activeAddRequestSeq = 0;
+    let validationSeq = 0;
+
     // Open add user modal
     const openAddUserModal = (fleetAddress) => {
+      addUserModalSeq++;
+      activeAddRequestSeq = 0;
+      validationSeq++;
       targetFleetForUser.value = fleetAddress;
       showingAddUserModal.value = true;
       newUserAddress.value = '';
+      addressValidationState.value = '';
+      isAddingUser.value = false;
+      if (validationTimeout.value) {
+        clearTimeout(validationTimeout.value);
+      }
     };
 
     // Close fleet management modal
@@ -406,8 +418,6 @@ const app = createApp({
     window.connectWallet = () => connectWallet();
 
     // Validate address with debouncing and sequence guard against stale async results
-    let validationSeq = 0;
-
     const validateAddress = async (address) => {
       const seq = ++validationSeq;
       const trimmed = typeof address === 'string' ? address.trim() : '';
@@ -449,6 +459,8 @@ const app = createApp({
 
     // Reset validation state when modal is closed
     const closeAddUserModal = () => {
+      addUserModalSeq++;
+      activeAddRequestSeq = 0;
       validationSeq++;
       showingAddUserModal.value = false;
       targetFleetForUser.value = null;
@@ -528,6 +540,9 @@ const app = createApp({
         if (isAddingUser.value) {
           return;
         }
+        const modalSeq = addUserModalSeq;
+        const reqSeq = modalSeq;
+        activeAddRequestSeq = reqSeq;
         isAddingUser.value = true;
         try {
           const trimmed = typeof userAddress === 'string' ? userAddress.trim() : '';
@@ -539,7 +554,7 @@ const app = createApp({
               console.error('Error resolving BNS name:', error);
               resolvedAddress = null;
             }
-            if (!showingAddUserModal.value) {
+            if (modalSeq !== addUserModalSeq || !showingAddUserModal.value) {
               return;
             }
             if (!resolvedAddress) {
@@ -549,22 +564,27 @@ const app = createApp({
           }
 
           if (!await wallet.isUserWallet(resolvedAddress)) {
-            if (!showingAddUserModal.value) {
+            if (modalSeq !== addUserModalSeq || !showingAddUserModal.value) {
               return;
             }
             utils.showToastMessage('This is not a ZTNA Account, please use a ZTNA Account to share the perimeter to');
             return;
           }
 
-          if (!showingAddUserModal.value) {
+          if (modalSeq !== addUserModalSeq || !showingAddUserModal.value) {
             return;
           }
 
           await registryOperations.addFleetUser(fleetAddress, resolvedAddress);
-          await closeAddUserModal();
+          if (modalSeq === addUserModalSeq && showingAddUserModal.value) {
+            closeAddUserModal();
+          }
           await loadUserData();
         } finally {
-          isAddingUser.value = false;
+          if (activeAddRequestSeq === reqSeq) {
+            activeAddRequestSeq = 0;
+            isAddingUser.value = false;
+          }
         }
       },
       removeFleetUser: fleetOperations.removeFleetUser,
