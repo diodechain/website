@@ -1,20 +1,20 @@
 {
   "files": {
     "main.css": "/vesting/static/css/main.329e29d2.chunk.css",
-    "main.js": "/vesting/static/js/main.f1439066.chunk.js",
-    "main.js.map": "/vesting/static/js/main.f1439066.chunk.js.map",
+    "main.js": "/vesting/static/js/main.f57988a4.chunk.js",
+    "main.js.map": "/vesting/static/js/main.f57988a4.chunk.js.map",
     "runtime-main.js": "/vesting/static/js/runtime-main.98fda636.js",
     "runtime-main.js.map": "/vesting/static/js/runtime-main.98fda636.js.map",
     "static/css/2.37c3a404.chunk.css": "/vesting/static/css/2.37c3a404.chunk.css",
     "static/js/2.05552d7e.chunk.js": "/vesting/static/js/2.05552d7e.chunk.js",
     "static/js/2.05552d7e.chunk.js.map": "/vesting/static/js/2.05552d7e.chunk.js.map",
     "index.html": "/vesting/index.html",
-    "precache-manifest.72e06d6b79aeea134cd0ff3f3aff3425.js": "/vesting/precache-manifest.72e06d6b79aeea134cd0ff3f3aff3425.js",
+    "precache-manifest.da9d21f7a17418f2d8b2f480442c5d11.js": "/vesting/precache-manifest.da9d21f7a17418f2d8b2f480442c5d11.js",
     "service-worker.js": "/vesting/service-worker.js",
     "static/css/2.37c3a404.chunk.css.map": "/vesting/static/css/2.37c3a404.chunk.css.map",
     "static/css/main.329e29d2.chunk.css.map": "/vesting/static/css/main.329e29d2.chunk.css.map",
     "static/js/2.05552d7e.chunk.js.LICENSE.txt": "/vesting/static/js/2.05552d7e.chunk.js.LICENSE.txt",
-    "static/js/main.f1439066.chunk.js.LICENSE.txt": "/vesting/static/js/main.f1439066.chunk.js.LICENSE.txt",
+    "static/js/main.f57988a4.chunk.js.LICENSE.txt": "/vesting/static/js/main.f57988a4.chunk.js.LICENSE.txt",
     "static/media/bootstrap.css": "/vesting/static/media/glyphicons-halflings-regular.fa277232.woff"
   },
   "entrypoints": [
@@ -22,6 +22,6 @@
     "static/css/2.37c3a404.chunk.css",
     "static/js/2.05552d7e.chunk.js",
     "static/css/main.329e29d2.chunk.css",
-    "static/js/main.f1439066.chunk.js"
+    "static/js/main.f57988a4.chunk.js"
   ]
 }
