@@ -1,8 +1,9 @@
 ---
 layout: post
 title: "Running forever with the Raspberry Pi Hardware Watchdog"
+description: "Step-by-step guide to enabling the Raspberry Pi hardware watchdog (including wlan0 WiFi recovery) so your Pi auto-reboots after kernel or network freezes."
 date: 2020-07-20 19:45
-last_modified: 2026-02-10
+last_modified: 2026-12-28
 categories: [How To]
 tags: [How To]
 author: Dominic Letz
@@ -78,7 +79,7 @@ sudo bash -c ':(){ :|:& };:'
 __WARNING__ _Running this code will render your Raspberry Pi inaccessible until it's reset by the watchdog._ __/WARNING__
 
 
-If you got any troubles with your Pi or running Diode on the Pi feel free to reach out to us on [Telegram and ask questions directly there.](https://t.me/diode_chain)
+If you got any troubles with your Pi or running Diode on the Pi feel free to reach out to us on our [Discord community and ask questions directly there.](https://discord.gg/qdGCAKJdHs)
 
 And if you want to learn more about Diode be sure to check out the [Diode FAQs](https://github.com/diodechain/wiki/wiki/FAQs).
 
@@ -99,4 +100,9 @@ With this additional configuration line, the watchdog will also power cycle the 
 2) [ Replace Dropbox / Google Drive ](https://app.docs.diode.io/raspberry-pi/use-your-raspberry-pi-as-a-remote-file-server-backup-device/)
 3) [ Be a private chat server ](https://app.docs.diode.io/raspberry-pi/use-your-raspberry-pi-as-a-private-chat-server/)
 
-Ready to deploy reliable Raspberry Pi nodes? Power your Diode Network sensors, host a decentralized website, or run D[iode Collab](https://collab.diode.io/) for secure team messaging and decentralized hosting — all with bulletproof uptime through hardware watchdogs.
+Ready to deploy reliable Raspberry Pi nodes? Power your Diode Network sensors, host a decentralized website, or run [Diode Collab](https://collab.diode.io/) for secure team messaging and decentralized hosting — all with bulletproof uptime through hardware watchdogs.
+
+<div class="story__buttons">
+  <a href="/products/cli/" class="btn" target="">Try Diode CLI on Pi</a>
+  <a href="/download/" class="btn" target="">Download Diode</a>
+</div>

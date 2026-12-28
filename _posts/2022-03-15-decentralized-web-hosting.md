@@ -1,8 +1,9 @@
 ---
 layout: post
-title: Decentralized Web Hosting
+title: "Decentralized Web Hosting: How Web3 Sites Work (Guide)"
+description: "Learn how decentralized web hosting works, why Web3 sites resist outages and censorship, and how to publish a self-hosted site with Diode in minutes."
 date: 2022-03-15 16:33
-last_modified: 2026-02-10
+last_modified: 2026-12-28
 categories: [Web3]
 tags: [Web3, Self-Custody, Decentralization, Decentralized Web Hosting]
 author: Allen M
@@ -21,13 +22,13 @@ The reasons for wanting to do decentralized web hosting, sometimes referred to a
 2.	Security and privacy – website information is not accessible by third parties who would otherwise be involved with hosting a centralized website
 3.	Protection against de-platforming / censorship – the website hosting components cannot easily be intentionally blocked or decommissioned
 
- If you’re exploring decentralized hosting options, the Diode Network offers powerful tools like the [Diode Collab]https://collab.diode.io/ - enabling secure team messaging, decentralized web hosting, and even a Slack alternative for private communication.
+If you’re exploring decentralized hosting options, the Diode Network offers tools like [Diode Collab](https://collab.diode.io/) for encrypted team collaboration and the [Diode CLI](/products/cli/) to publish self-hosted sites without central cloud lock-in.
 
 ## How to Host a Decentralized Website
 
 *TLDR:* You can use Diode to [deploy a decentralized WordPress website from a Raspberry Pi](https://app.docs.diode.io/raspberry-pi/host-a-public-wordpress-website-on-raspberry-pi/). 
 
-There are a number of great solutions today contributing to the future of decentralized web hosting. Some of these address portions of the problem (e.g. [ENS](https://ens.domains/) is an approach to decentralize DNS, as is [Diode’s BNS](https://network.docs.diode.io/docs/faq/what-is-bns/), and others create a holistic solution (e.g. [IPFS](https://ipfs.io/) can be used to create decentralized, public, crowd-hosted websites, while [Diode’s Publish mechanism](https://cli.docs.diode.io/docs/using/publish-a-local-webserver/) is a great [self-custody solution](https://diode.io/blog/self-custody-for-data).
+There are a number of great solutions today contributing to the future of decentralized web hosting. Some of these address portions of the problem (e.g. [ENS](https://ens.domains/) is an approach to decentralize DNS, as is [Diode’s BNS](https://network.docs.diode.io/docs/faq/what-is-bns/)), and others create a holistic solution (e.g. [IPFS](https://ipfs.io/) can be used to create decentralized, public, crowd-hosted websites, while [Diode’s Publish mechanism](https://cli.docs.diode.io/docs/using/publish-a-local-webserver/) is a great [self-custody solution](https://diode.io/blog/self-custody-for-data)).
 
 While contributors to Web3 are doing good work, the mixed bag of new Web3 technologies have not yet “crossed the chasm” – they are not yet ready to replace centralized technologies in most use cases. 
 
@@ -46,3 +47,8 @@ As compared to a Web1 paradigm, one of the only clear down-sides to a Web2 cloud
 However, from the vantage point of March of 2022, it is increasingly clear that we do not live in an ideal world. The scope of geographies and affiliations that will result in a vendor being banned or turning their back on you is increasing. The scope of data breaches and third party [data requests made without due process](https://www.apple.com/legal/transparency/us.html) is increasing. It seems clear that an approach that wisely incorporates the best of Web2 with the best of Web3 will chart the path to a vibrant future.
 
 At Diode, we are excited about how Web3 capabilities, such as decentralized web hosting, can help Web2 strategies better succeed. We want to see all the power of the Internet continue to be used to power tomorrow’s use cases in our ever more dynamic world.
+
+<div class="story__buttons">
+  <a href="/products/cli/" class="btn" target="">Explore Diode CLI</a>
+  <a href="/download/" class="btn" target="">Download Diode</a>
+</div>
