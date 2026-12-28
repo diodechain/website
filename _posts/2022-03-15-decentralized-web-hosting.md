@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Decentralized Web Hosting: How Web3 Sites Work"
-description: "Learn how decentralized web hosting works, why Web3 sites resist outages and censorship, and how to combine Web2 and Web3 with Diode and IPFS."
+description: "Learn how decentralized web hosting works, why Web3 sites resist outages and censorship, and practical ways to mix Web2 and Web3 with Diode."
 date: 2022-03-15 16:33
 last_modified: 2026-02-10
 categories: [Web3]
