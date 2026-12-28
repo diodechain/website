@@ -174,7 +174,7 @@ export var networks = [
     },
     blockExplorerUrls: ["https://explorer.oasis.io/mainnet/sapphire"],
     registry: '0xf90314E31D34C7ad82382f1a9dCB5Fc0FDA71ACe',
-    bns: '0xBC7a66a80E760dD0D84f6e39Df6cfD937C6c94F6'
+    bns: '0x6cbf10355F8a16F7cd2F7aa762c08374959cE1bD'
   },
   {
     index: 1,
