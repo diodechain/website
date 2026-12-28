@@ -1,9 +1,9 @@
 ---
 layout: post
-title: "Decentralized Web Hosting: How Web3 Sites Work (Guide)"
-description: "Learn how decentralized web hosting works, why Web3 sites resist outages and censorship, and how to publish a self-hosted site with Diode in minutes."
+title: "Decentralized Web Hosting: How Web3 Sites Work"
+description: "Learn how decentralized web hosting works, why Web3 sites resist outages and censorship, and how to combine Web2 and Web3 with Diode and IPFS."
 date: 2022-03-15 16:33
-last_modified: 2026-12-28
+last_modified: 2026-02-10
 categories: [Web3]
 tags: [Web3, Self-Custody, Decentralization, Decentralized Web Hosting]
 author: Allen M
@@ -28,7 +28,7 @@ If you’re exploring decentralized hosting options, the Diode Network offers to
 
 *TLDR:* You can use Diode to [deploy a decentralized WordPress website from a Raspberry Pi](https://app.docs.diode.io/raspberry-pi/host-a-public-wordpress-website-on-raspberry-pi/). 
 
-There are a number of great solutions today contributing to the future of decentralized web hosting. Some of these address portions of the problem (e.g. [ENS](https://ens.domains/) is an approach to decentralize DNS, as is [Diode’s BNS](https://network.docs.diode.io/docs/faq/what-is-bns/)), and others create a holistic solution (e.g. [IPFS](https://ipfs.io/) can be used to create decentralized, public, crowd-hosted websites, while [Diode’s Publish mechanism](https://cli.docs.diode.io/docs/using/publish-a-local-webserver/) is a great [self-custody solution](https://diode.io/blog/self-custody-for-data)).
+There are a number of great solutions today contributing to the future of decentralized web hosting. Some of these address portions of the problem (e.g. [ENS](https://ens.domains/) is an approach to decentralize DNS, as is [Diode’s BNS](https://network.docs.diode.io/docs/faq/what-is-bns/)), and others create a holistic solution (e.g. [IPFS](https://ipfs.io/) can be used to create decentralized, public, crowd-hosted websites, while [Diode’s Publish mechanism](https://cli.docs.diode.io/docs/using/publish-a-local-webserver/) is a great [self-custody solution](https://diode.io/archive/2022-02-01-self-custody-for-data)).
 
 While contributors to Web3 are doing good work, the mixed bag of new Web3 technologies have not yet “crossed the chasm” – they are not yet ready to replace centralized technologies in most use cases. 
 
@@ -49,6 +49,6 @@ However, from the vantage point of March of 2022, it is increasingly clear that 
 At Diode, we are excited about how Web3 capabilities, such as decentralized web hosting, can help Web2 strategies better succeed. We want to see all the power of the Internet continue to be used to power tomorrow’s use cases in our ever more dynamic world.
 
 <div class="story__buttons">
-  <a href="/products/cli/" class="btn" target="">Explore Diode CLI</a>
-  <a href="/download/" class="btn" target="">Download Diode</a>
+  <a href="/products/cli/" class="btn">Explore Diode CLI</a>
+  <a href="/download/#cli" class="btn">Download Diode CLI</a>
 </div>

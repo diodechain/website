@@ -3,7 +3,7 @@ layout: post
 title: "Running forever with the Raspberry Pi Hardware Watchdog"
 description: "Step-by-step guide to enabling the Raspberry Pi hardware watchdog (including wlan0 WiFi recovery) so your Pi auto-reboots after kernel or network freezes."
 date: 2020-07-20 19:45
-last_modified: 2026-12-28
+last_modified: 2026-02-10
 categories: [How To]
 tags: [How To]
 author: Dominic Letz
@@ -103,6 +103,6 @@ With this additional configuration line, the watchdog will also power cycle the 
 Ready to deploy reliable Raspberry Pi nodes? Power your Diode Network sensors, host a decentralized website, or run [Diode Collab](https://collab.diode.io/) for secure team messaging and decentralized hosting — all with bulletproof uptime through hardware watchdogs.
 
 <div class="story__buttons">
-  <a href="/products/cli/" class="btn" target="">Try Diode CLI on Pi</a>
-  <a href="/download/" class="btn" target="">Download Diode</a>
+  <a href="/download/#cli" class="btn">Download Diode CLI</a>
+  <a href="#download-app" class="btn popup-open">Download Diode Collab</a>
 </div>
