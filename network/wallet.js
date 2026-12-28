@@ -16,7 +16,7 @@ let Wallet = {
             symbol: 'DIODE',
             decimals: 18
         },
-        rpcUrls: ['wss://prenet.diode.io:8443/ws', 'https://prenet.diode.io:8443/'],
+        rpcUrls: ['https://prenet.diode.io:8443/', 'wss://prenet.diode.io:8443/ws'],
         blockExplorerUrls: ['https://diode.io/prenet/#/'],
         iconUrls: ['https://diode.io/assets/favicon/android-chrome-512x512.png']
     },
@@ -36,18 +36,33 @@ let Wallet = {
 
         this.initializing = true;
         if (!window.ethereum || !window.ethereum.isMetaMask) {
+            this.initializing = false;
             this.error = "Please install <a href='https://metamask.io/'>MetaMask</a>";
+            this.update(false);
             return;
         }
 
         let chainId = await window.ethereum.request({ method: 'eth_chainId' })
-        if (chainId != this.chain.chainId) {
+        if (chainId.toLowerCase() != this.chain.chainId.toLowerCase()) {
             try {
-                await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [this.chain] })
-            } catch (error) {
-                this.initializing = false;
-                console.log("error", error);
-                return;
+                await window.ethereum.request({
+                    method: 'wallet_switchEthereumChain',
+                    params: [{ chainId: this.chain.chainId }]
+                })
+            } catch (switchError) {
+                if (switchError && switchError.code === 4902) {
+                    try {
+                        await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [this.chain] })
+                    } catch (addError) {
+                        this.initializing = false;
+                        console.log("error", addError);
+                        return;
+                    }
+                } else {
+                    this.initializing = false;
+                    console.log("error", switchError);
+                    return;
+                }
             }
         }
 
@@ -56,7 +71,6 @@ let Wallet = {
             // let currentChainId = null
             console.log("Accounts", accounts);
             this.account = valueToAddress(accounts[0]);
-            this.update(true)
 
             try {
                 let balance = await this.web3().eth.getBalance(this.account)
@@ -64,6 +78,7 @@ let Wallet = {
             } catch (error) {
                 this.error = error;
             }
+            this.update(true)
 
             if (!this.initialized) {
                 this.initialized = true
@@ -84,6 +99,7 @@ let Wallet = {
 
     async switchAccount() {
         await this.enable();
+        if (!this.enabled || !window.ethereum) return;
         return await window.ethereum.request({
             method: 'wallet_requestPermissions',
             params: [{ eth_accounts: {} }],
@@ -92,8 +108,8 @@ let Wallet = {
 
     handleChainChanged(chainId) {
         console.log("handleChainChanged", chainId, this.chainIdNumber())
-        if (chainId != this.chainIdNumber()) {
-            this.error = "MetaMask is not connected to the Diode Network (" + chainId + ")";
+        if (Number(chainId) !== this.chainIdNumber()) {
+            this.error = "MetaMask is not connected to " + this.chain.chainName + " (" + chainId + ")";
             this.update(false);
             return;
         } else {
@@ -139,11 +155,16 @@ let Wallet = {
         this.runningTX = true;
 
         try {
+            let txParams = { from: this.account, to: target, data: call };
+            if (this.chain.chainId.toLowerCase() === '0xf') {
+                txParams.gasPrice = '0x0';
+            }
+            if (value && value !== 0 && value !== '0' && value !== '0x0') {
+                txParams.value = value;
+            }
             let tx = await window.ethereum.request({
                 method: "eth_sendTransaction",
-                params: [
-                    { from: this.account, to: target, data: call, gasPrice: 0, value: value },
-                ],
+                params: [txParams],
             })
             console.log("tx", tx)
             return [true, tx];
@@ -189,23 +210,23 @@ let Wallet = {
     },
 }
 
-let MoonbeamWallet = {
-    ...Wallet, 
+let BaseWallet = {
+    ...Wallet,
+    subs: [],
     web3() {
         // Accessing the global from index.html
-        return moonbeam;
+        return baseWeb3;
     },
     chain: {
-        chainId: '0x504',
-        chainName: 'Moonbeam',
+        chainId: '0x2105',
+        chainName: 'Base',
         nativeCurrency:
         {
-            name: 'Glimmer',
-            symbol: 'GLMR',
+            name: 'Ether',
+            symbol: 'ETH',
             decimals: 18
         },
-        rpcUrls: ['wss://rpc.api.moonbeam.network', 'https://rpc.api.moonbeam.network'],
-        blockExplorerUrls: ['https://moonbeam.moonscan.io'],
-        iconUrls: ['https://icons.llamao.fi/icons/chains/rsz_moonbeam.jpg']
+        rpcUrls: ['https://mainnet.base.org'],
+        blockExplorerUrls: ['https://basescan.org']
     }
 }

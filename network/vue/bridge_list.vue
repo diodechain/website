@@ -18,7 +18,7 @@
                     <td><% tx.sender %></td>
                     <td><% tx.destination %></td>
                     <td>
-                        <a :href="'https://moonbeam.moonscan.io/token/0x434116a99619f2B465A137199C38c1Aab0353913?a=' + tx.destination">
+                        <a :href="'https://basescan.org/token/0x2bDC3e3441Dd5540eA50920C158405Ccd5727De2?a=' + tx.destination">
                             <% valueToBalance(tx.amount) %>
                         </a>
                     </td>
@@ -45,11 +45,11 @@ var BridgeList = Vue.component("bridge_list", {
 
     methods: {
         async updateTxs() {
-            this.txsLength = await async_call(bridgeOutMethods["txsLength"], "0x2c303A315a1Ee4c377E28121BaF30146e229731b", [1284]);
+            this.txsLength = await async_call(bridgeOutMethods["txsLength"], "0x2c303A315a1Ee4c377E28121BaF30146e229731b", [8453]);
 
             this.txs = [];
             for (let i = this.txsLength; i > 0; i--) {
-                let ret = await async_call(bridgeOutMethods["txsAt"], "0x2c303A315a1Ee4c377E28121BaF30146e229731b", [1284, i - 1]);
+                let ret = await async_call(bridgeOutMethods["txsAt"], "0x2c303A315a1Ee4c377E28121BaF30146e229731b", [8453, i - 1]);
                 let tx = {
                     txid: i,
                     sender: ret[0],

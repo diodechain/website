@@ -14,8 +14,6 @@
     <script src="dist/axios.min.js"></script>
     <script src="dist/d3.v3.min.js"></script>
     <script src="network/abi.js"></script>
-    <script src="network/yieldvault-abi.js"></script>
-    <script src="network/vesting-abi.js"></script>
     <script src="network/erc20-abi.js"></script>
     <script src="network/wallet.js"></script>
     <script src="network/geo.js"></script>
@@ -39,7 +37,6 @@
     {% include_relative vue/bridge.vue %}
     {% include_relative vue/bridge_list.vue %}
     {% include_relative vue/node.vue %}
-    {% include_relative vue/vault.vue %}
     {% include_relative vue/fleet_registration.vue %}
     <div id="app">
         <div class="header">
@@ -66,7 +63,7 @@
         let app = {};
         let web3 = NewWeb3('wss://prenet.diode.io:8443/ws');
         let web3_subscriptions = [];
-        let moonbeam = new Web3(NewWebsocketProvider("wss://eu-e84146e5.dedicated-rpc-nodes.com/api/ffef1787-e88a-48b2-97ba-c0959d79fb33"));
+        let baseWeb3 = new Web3(new Web3.providers.HttpProvider("https://mainnet.base.org"));
 
         function subscribe(event, callback) {
             web3_subscriptions.push([event, callback])
@@ -97,20 +94,6 @@
             name: 'Fleets',
             path: '/fleets',
             component: FleetRegistration
-        },
-        {
-            name: "Vault",
-            path: '/vault/',
-            component: Vault
-        },
-        {
-            name: false,
-            path: '/vault/:address',
-            component: Vault,
-            params: {
-                address: ''
-            },
-            props: true
         },
         {
             name: "Bridge",
