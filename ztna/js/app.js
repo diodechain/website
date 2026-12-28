@@ -525,29 +525,47 @@ const app = createApp({
       connectWallet,
       createFleet,
       addFleetUser: async (fleetAddress, userAddress) => {
-        const trimmed = typeof userAddress === 'string' ? userAddress.trim() : '';
-        let resolvedAddress = trimmed;
-        if (!utils.isValidAddress(resolvedAddress)) {
-          try {
-            resolvedAddress = await bnsOperations.resolveName(trimmed);
-          } catch (error) {
-            console.error('Error resolving BNS name:', error);
-            resolvedAddress = null;
-          }
-          if (!resolvedAddress) {
-            utils.showToastMessage('Invalid Ethereum address or BNS name');
-            return;
-          }
-        }
-
-        if (!await wallet.isUserWallet(resolvedAddress)) {
-          utils.showToastMessage('This is not a ZTNA Account, please use a ZTNA Account to share the perimeter to');
+        if (isAddingUser.value) {
           return;
         }
+        isAddingUser.value = true;
+        try {
+          const trimmed = typeof userAddress === 'string' ? userAddress.trim() : '';
+          let resolvedAddress = trimmed;
+          if (!utils.isValidAddress(resolvedAddress)) {
+            try {
+              resolvedAddress = await bnsOperations.resolveName(trimmed);
+            } catch (error) {
+              console.error('Error resolving BNS name:', error);
+              resolvedAddress = null;
+            }
+            if (!showingAddUserModal.value) {
+              return;
+            }
+            if (!resolvedAddress) {
+              utils.showToastMessage('Invalid Ethereum address or BNS name');
+              return;
+            }
+          }
 
-        await registryOperations.addFleetUser(fleetAddress, resolvedAddress);
-        await closeAddUserModal();
-        await loadUserData();
+          if (!await wallet.isUserWallet(resolvedAddress)) {
+            if (!showingAddUserModal.value) {
+              return;
+            }
+            utils.showToastMessage('This is not a ZTNA Account, please use a ZTNA Account to share the perimeter to');
+            return;
+          }
+
+          if (!showingAddUserModal.value) {
+            return;
+          }
+
+          await registryOperations.addFleetUser(fleetAddress, resolvedAddress);
+          await closeAddUserModal();
+          await loadUserData();
+        } finally {
+          isAddingUser.value = false;
+        }
       },
       removeFleetUser: fleetOperations.removeFleetUser,
       closePerimeterManagementModal,
