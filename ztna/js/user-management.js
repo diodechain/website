@@ -1,5 +1,5 @@
 // User management operations for the Perimeter Manager application
-import { showToastMessage, setLoadingWithSafety } from './utils.js';
+import { showToastMessage, setLoadingWithSafety, isValidAddress } from './utils.js';
 import * as fleetOperations from './fleet-operations.js';
 import * as bnsOperations from './bns-operations.js';
 // User Management Component
@@ -255,41 +255,48 @@ export const UserManagementComponent = {
     },
 
     async validateAddress(address) {
-      if (!address) {
+      const seq = (this.validationSeq || 0) + 1;
+      this.validationSeq = seq;
+      const trimmed = typeof address === 'string' ? address.trim() : '';
+      if (!trimmed) {
         this.addressValidationState = '';
         return;
       }
-      
-      // Check if it's a BNS name (contains a dot) or an Ethereum address
-      if (address.startsWith('0x') && address.length == 42) {
+
+      if (isValidAddress(trimmed)) {
         this.addressValidationState = 'valid';
       } else {
         try {
-          const resolvedAddress = await bnsOperations.resolveName(address);
-          console.log('resolvedAddress', address, resolvedAddress);
-          if (resolvedAddress) {
-            this.addressValidationState = 'valid';
-          } else {
-            this.addressValidationState = 'invalid';
+          const resolvedAddress = await bnsOperations.resolveName(trimmed);
+          if (seq !== this.validationSeq) {
+            return;
           }
+          console.log('resolvedAddress', trimmed, resolvedAddress);
+          this.addressValidationState = resolvedAddress ? 'valid' : 'invalid';
         } catch (error) {
           console.error('Error resolving address:', error);
+          if (seq !== this.validationSeq) {
+            return;
+          }
           this.addressValidationState = 'invalid';
         }
       }
     },
 
     debouncedValidateAddress(event) {
+      this.validationSeq = (this.validationSeq || 0) + 1;
+      this.addressValidationState = '';
       if (this.validationTimeout) {
         clearTimeout(this.validationTimeout);
       }
-      
+
       this.validationTimeout = setTimeout(() => {
         this.validateAddress(event.target.value);
       }, 300); // 300ms debounce
     },
 
     closeAddUserModal() {
+      this.validationSeq = (this.validationSeq || 0) + 1;
       this.showAddUserModal = false;
       this.newUserData = {
         address: '',
@@ -313,13 +320,14 @@ export const UserManagementComponent = {
         setLoadingWithSafety(true);
 
         // Set nickname to address if it's a BNS name and nickname is empty
-        if (!this.newUserData.address.startsWith('0x') && this.newUserData.nickname == '') {
-          this.newUserData.nickname = this.newUserData.address;
+        const trimmedAddress = typeof this.newUserData.address === 'string' ? this.newUserData.address.trim() : '';
+        if (!isValidAddress(trimmedAddress) && this.newUserData.nickname == '') {
+          this.newUserData.nickname = trimmedAddress;
         }
         
         await fleetOperations.addFleetUser(
           this.managedFleet,
-          this.newUserData.address,
+          trimmedAddress,
           this.newUserData.nickname,
           this.newUserData.email,
           this.newUserData.avatarURI

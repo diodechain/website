@@ -174,7 +174,7 @@ export var networks = [
     },
     blockExplorerUrls: ["https://explorer.oasis.io/mainnet/sapphire"],
     registry: '0xf90314E31D34C7ad82382f1a9dCB5Fc0FDA71ACe',
-    bns: '0xBC7a66a80E760dD0D84f6e39Df6cfD937C6c94F6'
+    bns: '0x6cbf10355F8a16F7cd2F7aa762c08374959cE1bD'
   },
   {
     index: 1,
@@ -408,13 +408,13 @@ export async function call(abi, address, method, args) {
     let targetContract = new web3.eth.Contract([methodAbi], address);
     let data = targetContract.methods[method](...args).encodeABI();
 
-    let submitAbi = walletAbi.find(item => item.name === 'submit' && item.inputs.length === 3);
-    if (!submitAbi) {
+    const baseSubmitAbi = walletAbi.find(item => item.name === 'submit' && item.inputs.length === 3);
+    if (!baseSubmitAbi) {
       throw new Error(`Submit method not found in wallet ABI`);
     }
 
-    // Constructing meta transaction ABI
-    submitAbi.outputs = methodAbi.outputs;
+    // Constructing meta transaction ABI without mutating shared walletAbi
+    const submitAbi = { ...baseSubmitAbi, outputs: methodAbi.outputs };
     let metaContract = new web3.eth.Contract([submitAbi], userWallet);
     return await metaContract.methods.submit(address, token, data).call();
   } catch (error) {
