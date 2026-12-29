@@ -1,7 +1,11 @@
 self.__precacheManifest = (self.__precacheManifest || []).concat([
   {
-    "revision": "dbe372f77fc5e34a55652f7a2ae8ee05",
+    "revision": "ca1100c2212a7f4837801f3eacb7488a",
     "url": "/vesting/index.html"
+  },
+  {
+    "revision": "4f6213e10c28c525a922627cd6ea7275",
+    "url": "/vesting/rpc-fallback.js"
   },
   {
     "revision": "d76f4457485b5bfcedac",
@@ -20,7 +24,7 @@ self.__precacheManifest = (self.__precacheManifest || []).concat([
     "url": "/vesting/static/js/2.05552d7e.chunk.js.LICENSE.txt"
   },
   {
-    "revision": "421580a03dab40da522e",
+    "revision": "e3ce7df14e4b9a1e94415f4e6720e28b",
     "url": "/vesting/static/js/main.f57988a4.chunk.js"
   },
   {

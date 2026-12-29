@@ -16,6 +16,7 @@ importScripts("https://storage.googleapis.com/workbox-cdn/releases/4.3.1/workbox
 importScripts(
   "/vesting/precache-manifest.da9d21f7a17418f2d8b2f480442c5d11.js"
 );
+// Precache refresh after free OnFinality endpoint update.
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {

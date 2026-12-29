@@ -177,7 +177,7 @@
             else {
               var syncErrorShown = Config.getConfiguration('syncErrorShown');
               if (!syncErrorShown) {
-                Utils.dangerAlert(error);
+                Utils.dangerAlert(error || "Could not load data from the selected Ethereum node.");
                 Config.setConfiguration('syncErrorShown', true);
               }
             }
@@ -199,7 +199,84 @@
         /**
         * Initialize web3
         */
+        function checkSelectedNode() {
+          var url = txDefault.ethereumNode;
+          if (!url) {
+            Utils.dangerAlert("No Ethereum node is configured.");
+            return;
+          }
+
+          var candidates = [url];
+          if (typeof moonbaseRpcFallbacks !== "undefined" && moonbaseRpcFallbacks.indexOf(url) !== -1) {
+            candidates = moonbaseRpcFallbacks.slice();
+            if (candidates.indexOf(url) !== 0) {
+              candidates = [url].concat(candidates.filter(function (item) { return item !== url; }));
+            }
+          }
+
+          var index = 0;
+          var lastDetail = "";
+
+          function tryNext() {
+            if (index >= candidates.length) {
+              Utils.dangerAlert("Could not read data from the selected Ethereum node." + (lastDetail ? " " + lastDetail : ""));
+              return;
+            }
+
+            var candidate = candidates[index++];
+            var xhr = new XMLHttpRequest();
+            var settled = false;
+
+            function fail(detail) {
+              if (settled) {
+                return;
+              }
+              settled = true;
+              lastDetail = detail || lastDetail;
+              tryNext();
+            }
+
+            xhr.open("POST", candidate, true);
+            xhr.setRequestHeader("Content-Type", "application/json");
+            xhr.timeout = 8000;
+            xhr.onreadystatechange = function () {
+              if (xhr.readyState !== 4 || settled) {
+                return;
+              }
+              var data = null;
+              try {
+                data = JSON.parse(xhr.responseText);
+              } catch (error) {}
+              if (xhr.status >= 200 && xhr.status < 300 && data && data.result) {
+                settled = true;
+                if (candidate !== txDefault.ethereumNode) {
+                  txDefault.ethereumNode = candidate;
+                  var userConfig = JSON.parse(localStorage.getItem("userConfig") || "{}");
+                  userConfig.ethereumNode = candidate;
+                  localStorage.setItem("userConfig", JSON.stringify(userConfig));
+                }
+                return;
+              }
+              fail(data && data.error && data.error.message);
+            };
+            xhr.onerror = function () {
+              fail("Could not reach the selected Ethereum node.");
+            };
+            xhr.ontimeout = function () {
+              fail("The selected Ethereum node timed out.");
+            };
+            try {
+              xhr.send(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_chainId", params: [] }));
+            } catch (error) {
+              fail("Could not reach the selected Ethereum node.");
+            }
+          }
+
+          tryNext();
+        }
+
         function startup() {
+          checkSelectedNode();
           var updateInfoIdx = CommunicationBus.addFn($scope.updateInfo, 'updateInfo');
           var updateConnStatusIdx = CommunicationBus.addFn($scope.updateConnectionStatus, 'updateConnectionStatus');
           var checkReceiptsIdx = CommunicationBus.addFn(Transaction.checkReceipts, 'checkReceipts');

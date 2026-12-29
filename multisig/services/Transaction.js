@@ -312,7 +312,7 @@
               var data = {};
 
               if (e) {
-                reject();
+                reject(e.message || e || "Could not read the selected Ethereum node.");
               }
               else if (block && block.hash == "0xd4e56740f876aef8c010b86a40d5f56745a118d0906a34e69aec8c0db1cb8fa3") {
                 data.chain = "mainnet";

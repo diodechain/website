@@ -138,10 +138,18 @@ if (isElectron) {
   txDefaultOrig.wallet = "remotenode";
 }
 
+// Free OnFinality endpoint. It may or may not answer; the node check
+// falls back to another public Moonbase URL if this one cannot provide data.
+var moonbaseRpcUrl = "https://moonbeam-alpha.api.onfinality.io/public";
+var moonbaseRpcFallbacks = [
+  moonbaseRpcUrl,
+  "https://lb.routeme.sh/rpc/evm/1287"
+];
+
 var txDefault = {
   ethereumNodes : [
     {
-      url : "https://moonbeam-alpha.api.onfinality.io/public",
+      url : moonbaseRpcUrl,
       name: "Moonbase Alpha"
     },
     {
@@ -210,10 +218,23 @@ function checkWalletFactoryAddress() {
 /**
 * Reload configuration
 */
+function migrateRetiredRpcEndpoints() {
+  var userConfig = JSON.parse(localStorage.getItem("userConfig"));
+  if (!userConfig || !userConfig.ethereumNode) {
+    return;
+  }
+  var node = String(userConfig.ethereumNode);
+  if (node.indexOf("onfinality.io") !== -1 && node.indexOf("apikey=") !== -1) {
+    userConfig.ethereumNode = moonbaseRpcUrl;
+    localStorage.setItem("userConfig", JSON.stringify(userConfig));
+  }
+}
+
 function loadConfiguration () {
   var userConfig = JSON.parse(localStorage.getItem("userConfig"));
   Object.assign(txDefault, txDefaultOrig, userConfig);
 }
 
 checkWalletFactoryAddress();
+migrateRetiredRpcEndpoints();
 loadConfiguration();
